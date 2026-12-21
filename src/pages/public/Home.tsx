@@ -472,24 +472,25 @@ export function HomePage() {
             Annuaire des membres <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="mt-4 text-[12px] font-medium text-[#75697D]">Noms et fonctions fictifs — exemples de maquette.</p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { name: "Talent AFSHCI", function: "Professionnelle de l’hospitalité", company: "Portrait de membre", image: "/images/site/talent-new-1.jpg" },
-              { name: "Talent AFSHCI", function: "Professionnelle de l’hôtellerie", company: "Portrait de membre", image: "/images/site/talent-new-2.jpg" },
-              { name: "Talent AFSHCI", function: "Professionnelle du tourisme", company: "Portrait de membre", image: "/images/site/talent-new-3.jpg" },
-              { name: "Talent AFSHCI", function: "Professionnelle du secteur", company: "Portrait de membre", image: "/images/site/talent-new-4.jpg" },
-            ].map((profile, index) => (
-              <article key={`${profile.name}-${index}`} className="group overflow-hidden rounded-[16px] border border-[#E7DEE9] bg-white shadow-[0_16px_35px_-28px_rgba(43,11,59,0.45)]">
+              { name: "Aïcha Bamba", role: "Directrice commerciale", company: "Lagune Bleue Hôtel", image: "/images/site/talent-new-1.jpg" },
+              { name: "Clarisse N’Guessan", role: "Directrice communication", company: "Ivoire Événements", image: "/images/site/talent-new-2.jpg" },
+              { name: "Mariam Ouattara", role: "Responsable formation", company: "École Hôtelière de Cocody", image: "/images/site/talent-new-3.jpg" },
+              { name: "Aya Kouassi", role: "Revenue Manager", company: "Hôtel Les Jardins d’Abidjan", image: "/images/site/talent-new-4.jpg" },
+            ].map((profile) => (
+              <article key={profile.name} className="group overflow-hidden rounded-[16px] border border-[#E7DEE9] bg-white shadow-[0_16px_35px_-28px_rgba(43,11,59,0.45)]">
                 <img
                   src={profile.image}
-                  alt="Professionnelle ivoirienne participante à une rencontre AFSHCI"
+                  alt={`Portrait illustratif de ${profile.name}, profil fictif de la maquette AFSHCI`}
                   loading="lazy"
                   decoding="async"
                   className="h-[250px] w-full object-cover object-[50%_35%] transition duration-300 group-hover:scale-[1.02]"
                 />
                 <div className="p-4">
                   <h3 className="text-[17px] font-extrabold text-[#341342]">{profile.name}</h3>
-                  <p className="mt-1 text-[13.5px] font-semibold text-[#7A2C96]">{profile.function}</p>
+                  <p className="mt-1 text-[13.5px] font-semibold text-[#7A2C96]">{profile.role}</p>
                   <p className="mt-2 text-[12.5px] leading-5 text-[#75697D]">{profile.company}</p>
                 </div>
               </article>
