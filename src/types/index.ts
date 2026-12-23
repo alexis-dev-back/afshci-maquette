@@ -168,11 +168,14 @@ export interface SitePage extends BaseEntity {
   updatedAt: string;
 }
 
+export type NewsletterChannel = "email" | "whatsapp";
+
 export interface Newsletter extends BaseEntity {
   subject: string;
   preheader: string;
   content: string;
   audience: string;
+  channels?: NewsletterChannel[];
   status: "draft" | "scheduled" | "sent";
   scheduledAt?: string;
   sentAt?: string;

@@ -20,6 +20,7 @@ import {
   Lightbulb,
   Mail,
   MapPin,
+  MessageCircle,
   Target,
   TrendingUp,
   Users,
@@ -96,8 +97,11 @@ const narrowContainer = "mx-auto w-full max-w-[988px] px-5 xl:max-w-[1128px]";
 export function HomePage() {
   const { news: newsData, events: eventData } = useApp();
   const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [channel, setChannel] = useState<"email" | "whatsapp">("email");
   const [consent, setConsent] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [contactError, setContactError] = useState("");
   const eventsCarouselRef = useRef<HTMLDivElement>(null);
   const eventCarouselPausedRef = useRef(false);
 
@@ -539,7 +543,7 @@ export function HomePage() {
 
       {/* Newsletter */}
       <section className={`${narrowContainer} pb-10`}>
-        <Reveal delay={80} className="flex flex-col gap-4 rounded-[10px] bg-[#F4EFF7] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+        <Reveal delay={80} className="flex flex-col gap-4 rounded-[10px] bg-[#F4EFF7] px-5 py-5 sm:px-6 lg:flex-row lg:items-center">
           <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#681F7B] text-white sm:flex">
             <Mail className="h-6 w-6" />
           </span>
@@ -548,44 +552,132 @@ export function HomePage() {
               Restez informé(e) de nos actualités
             </h2>
             <p className="mt-1 text-[13px] leading-[19px] text-[#655A6E]">
-              Inscrivez-vous pour recevoir les actualités et les informations de l’association.
-              Cette maquette ne transmet pas encore les adresses à un service d’envoi.
+              Inscrivez-vous par e-mail ou WhatsApp pour recevoir les actualités et les informations de l’association.
+              Cette maquette ne transmet encore aucune coordonnée à un service d’envoi.
             </p>
           </div>
           {subscribed ? (
-            <p className="flex items-center gap-2 text-[14px] font-semibold text-[#26784B]">
-              <CheckCircle2 className="h-4 w-4" />
-              Formulaire de démonstration validé : aucune adresse n’a été transmise.
+            <p role="status" className="flex w-full items-start gap-2 text-[14px] font-semibold leading-5 text-[#26784B] lg:w-[340px] lg:shrink-0">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              {channel === "email"
+                ? "Formulaire de démonstration validé : aucune adresse e-mail n’a été transmise."
+                : "Formulaire de démonstration validé : aucun numéro WhatsApp n’a été transmis."}
             </p>
           ) : (
             <form
-              className="grid w-full shrink-0 gap-2 sm:w-[320px]"
+              className="grid w-full shrink-0 gap-2 lg:w-[340px]"
+              noValidate
               onSubmit={(event) => {
                 event.preventDefault();
-                if (email.trim() && consent) setSubscribed(true);
+                if (channel === "email") {
+                  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+                  if (!validEmail) {
+                    setContactError("Veuillez saisir une adresse e-mail valide.");
+                    return;
+                  }
+                } else {
+                  const digits = whatsapp.replace(/\D/g, "");
+                  if (digits.length < 8 || !whatsapp.trim().startsWith("+")) {
+                    setContactError("Saisissez un numéro WhatsApp au format international (ex. +225 07 00 00 00 00).");
+                    return;
+                  }
+                }
+                if (!consent) {
+                  setContactError("Veuillez accepter de recevoir les communications de l’AFSHCI.");
+                  return;
+                }
+                setContactError("");
+                setSubscribed(true);
               }}
             >
-              <label className="min-w-0">
-                <span className="sr-only">Votre adresse e-mail</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Votre adresse e-mail"
-                  className="h-11 w-full rounded-[4px] border border-[#E6DDEB] bg-white px-3 text-[14px] text-[#3E3148] outline-none placeholder:text-[#A497AE] focus:border-[#8A47A3] focus:ring-2 focus:ring-[#8A47A3]/15"
-                />
-              </label>
+              <div role="group" aria-label="Canal de réception" className="grid grid-cols-2 gap-1 rounded-[6px] bg-white/70 p-1">
+                <button
+                  type="button"
+                  aria-pressed={channel === "email"}
+                  onClick={() => {
+                    setChannel("email");
+                    setSubscribed(false);
+                    setContactError("");
+                  }}
+                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-[13px] font-semibold transition ${
+                    channel === "email" ? "bg-[#681F7B] text-white shadow-sm" : "text-[#655A6E] hover:bg-white"
+                  }`}
+                >
+                  <Mail className="h-4 w-4" />
+                  E-mail
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={channel === "whatsapp"}
+                  onClick={() => {
+                    setChannel("whatsapp");
+                    setSubscribed(false);
+                    setContactError("");
+                  }}
+                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-[13px] font-semibold transition ${
+                    channel === "whatsapp" ? "bg-[#681F7B] text-white shadow-sm" : "text-[#655A6E] hover:bg-white"
+                  }`}
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
+                </button>
+              </div>
+              {channel === "email" ? (
+                <label className="min-w-0">
+                  <span className="sr-only">Votre adresse e-mail</span>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setContactError("");
+                    }}
+                    aria-invalid={Boolean(contactError)}
+                    placeholder="Votre adresse e-mail"
+                    className="h-11 w-full rounded-[4px] border border-[#E6DDEB] bg-white px-3 text-[14px] text-[#3E3148] outline-none placeholder:text-[#A497AE] focus:border-[#8A47A3] focus:ring-2 focus:ring-[#8A47A3]/15"
+                  />
+                </label>
+              ) : (
+                <label className="min-w-0">
+                  <span className="sr-only">Votre numéro WhatsApp</span>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    value={whatsapp}
+                    onChange={(event) => {
+                      setWhatsapp(event.target.value);
+                      setContactError("");
+                    }}
+                    aria-invalid={Boolean(contactError)}
+                    placeholder="+225 07 00 00 00 00"
+                    className="h-11 w-full rounded-[4px] border border-[#E6DDEB] bg-white px-3 text-[14px] text-[#3E3148] outline-none placeholder:text-[#A497AE] focus:border-[#8A47A3] focus:ring-2 focus:ring-[#8A47A3]/15"
+                  />
+                  <span className="mt-1 block text-[10.5px] leading-4 text-[#75697D]">
+                    Format international avec l’indicatif du pays (ex. +225).
+                  </span>
+                </label>
+              )}
+              {contactError ? (
+                <p role="alert" className="rounded-[4px] bg-red-50 px-2.5 py-2 text-[11px] leading-4 text-red-700">
+                  {contactError}
+                </p>
+              ) : null}
               <label className="flex items-start gap-2 text-[11px] leading-4 text-[#655A6E]">
                 <input
                   type="checkbox"
                   required
                   checked={consent}
-                  onChange={(event) => setConsent(event.target.checked)}
+                  onChange={(event) => {
+                    setConsent(event.target.checked);
+                    setContactError("");
+                  }}
                   className="mt-0.5 h-4 w-4 accent-[#6B2189]"
                 />
                 <span>
-                  J’accepte de recevoir les communications de l’AFSHCI. Consultez la{" "}
+                  J’accepte de recevoir les communications de l’AFSHCI par {channel === "email" ? "e-mail" : "WhatsApp"}. Consultez la{" "}
                   <Link to="/politique-confidentialite" className="font-semibold text-[#6B2189] underline">
                     politique de confidentialité
                   </Link>.
@@ -595,7 +687,7 @@ export function HomePage() {
                 type="submit"
                 className="h-11 w-full rounded-[4px] bg-[#681F7B] px-5 text-[14px] font-bold text-white transition hover:bg-[#50165F]"
               >
-                S’inscrire
+                S’inscrire par {channel === "email" ? "e-mail" : "WhatsApp"}
               </button>
             </form>
           )}

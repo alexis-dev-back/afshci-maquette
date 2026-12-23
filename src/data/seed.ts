@@ -1309,6 +1309,7 @@ export const seedNewsletters: Newsletter[] = [
     content:
       "Chères membres,\n\nLe mois a été riche en rencontres et en projets. Retrouvez dans cette édition le calendrier du Gala d'excellence, le retour sur l'atelier leadership et les prochains rendez-vous de la commission Formation.\n\nBien chaleureusement,\nL'équipe AFSHCI",
     audience: "Tous les membres",
+    channels: ["email", "whatsapp"],
     status: "sent",
     sentAt: dateTimeAgo(18, 9, 0),
     recipients: 214,
@@ -1322,6 +1323,7 @@ export const seedNewsletters: Newsletter[] = [
     content:
       "Chères membres,\n\nNous avons le plaisir de vous convier au Gala d'excellence AFSHCI 2026. Une soirée de reconnaissance, de partage et de mobilisation pour les bourses d'études.\n\nInformations pratiques et réservations : contact@afshci.ci.\n\nAu plaisir de vous y retrouver.",
     audience: "Tous les membres",
+    channels: ["whatsapp"],
     status: "scheduled",
     scheduledAt: dateTimeIn(6, 9),
     recipients: 232,
@@ -1334,6 +1336,7 @@ export const seedNewsletters: Newsletter[] = [
     content:
       "Chères membres,\n\nLe programme Mentor'Elles ouvre sa nouvelle promotion. Nous recherchons vingt mentors et vingt mentorées pour un accompagnement de neuf mois.\n\nLes candidatures sont ouvertes jusqu'au 30 du mois. Écrivez à formation@afshci.ci pour recevoir le dossier.",
     audience: "Membres actives",
+    channels: ["email"],
     status: "sent",
     sentAt: dateTimeAgo(35, 8, 30),
     recipients: 198,
@@ -1347,6 +1350,7 @@ export const seedNewsletters: Newsletter[] = [
     content:
       "Bonjour et bienvenue à l'AFSHCI,\n\nNous sommes ravis de vous compter parmi nous. Vous trouverez dans ce message les informations utiles pour participer à vos premières activités et rejoindre une commission.\n\nÀ très bientôt.",
     audience: "Nouvelles membres",
+    channels: ["email", "whatsapp"],
     status: "draft",
     recipients: 12,
     createdAt: dateTimeAgo(1),
@@ -1358,6 +1362,7 @@ export const seedNewsletters: Newsletter[] = [
     content:
       "Chers partenaires,\n\nL'année 2026 s'achève avec de belles réussites collectives. Nous vous présentons nos priorités pour 2027 et les différentes façons de poursuivre notre collaboration.\n\nMerci pour votre confiance.",
     audience: "Partenaires",
+    channels: ["email"],
     status: "draft",
     recipients: 8,
     createdAt: dateTimeAgo(4),

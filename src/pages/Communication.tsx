@@ -14,6 +14,7 @@ import {
   Linkedin,
   Mail,
   MailCheck,
+  MessageCircle,
   Pencil,
   Plus,
   Send,
@@ -23,7 +24,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import type { Banner, Newsletter, SocialPlatform, SocialPost } from "@/types";
+import type { Banner, Newsletter, NewsletterChannel, SocialPlatform, SocialPost } from "@/types";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -57,7 +58,7 @@ const sectionContent: Record<
   newsletters: {
     title: "Newsletters",
     description:
-      "Rédigez, programmez et analysez les e-mails d'information envoyés aux membres et aux partenaires.",
+      "Rédigez, programmez et analysez les messages d'information envoyés aux membres et aux partenaires par e-mail ou WhatsApp.",
     tab: "Newsletters",
   },
   social: {
@@ -87,6 +88,7 @@ interface NewsletterFormState {
   preheader: string;
   content: string;
   audience: string;
+  channels: NewsletterChannel[];
   status: Newsletter["status"];
   scheduledAt: string;
 }
@@ -115,9 +117,21 @@ function emptyNewsletter(): NewsletterFormState {
     preheader: "",
     content: "",
     audience: "Tous les membres",
+    channels: ["email"],
     status: "draft",
     scheduledAt: "",
   };
+}
+
+function getNewsletterChannels(item: Pick<Newsletter, "channels">): NewsletterChannel[] {
+  return item.channels?.length ? item.channels : ["email"];
+}
+
+function formatNewsletterChannels(channels: NewsletterChannel[]): string {
+  const hasEmail = channels.includes("email");
+  const hasWhatsapp = channels.includes("whatsapp");
+  if (hasEmail && hasWhatsapp) return "E-mail + WhatsApp";
+  return hasWhatsapp ? "WhatsApp" : "E-mail";
 }
 
 function emptySocial(): SocialFormState {
@@ -223,6 +237,7 @@ function NewslettersPanel() {
   const [form, setForm] = useState<NewsletterFormState>(emptyNewsletter);
   const [errors, setErrors] = useState<Partial<Record<keyof NewsletterFormState, string>>>({});
   const [preview, setPreview] = useState<Newsletter | null>(null);
+  const [previewChannel, setPreviewChannel] = useState<NewsletterChannel>("email");
 
   const sentCount = newsletters.items.filter((item) => item.status === "sent").length;
   const scheduledCount = newsletters.items.filter((item) => item.status === "scheduled").length;
@@ -232,19 +247,51 @@ function NewslettersPanel() {
     ? openRates.reduce((sum, item) => sum + (item.openRate ?? 0), 0) / openRates.length
     : 0;
 
-  const audienceCounts = useMemo(() => {
+  const audienceBreakdown = useMemo(() => {
     const recentLimit = new Date();
     recentLimit.setFullYear(recentLimit.getFullYear() - 1);
+    const memberAudience = (predicate: (item: (typeof members.items)[number]) => boolean) => {
+      const list = members.items.filter((item) => item.status === "active" && predicate(item));
+      return {
+        email: list.filter((item) => item.email.trim().length > 0).length,
+        whatsapp: list.filter((item) => item.phone.trim().length > 0).length,
+      };
+    };
+    const activePartners = partners.items.filter((item) => item.active);
     return {
-      "Tous les membres": members.items.filter((item) => item.status === "active").length,
-      "Membres actives": members.items.filter((item) => item.status === "active").length,
-      "Nouvelles membres": members.items.filter(
-        (item) => item.status === "active" && new Date(item.joinDate) >= recentLimit,
-      ).length,
-      Partenaires: partners.items.filter((item) => item.active).length,
-      "Bureau exécutif": 8,
-    } as Record<string, number>;
+      "Tous les membres": memberAudience(() => true),
+      "Membres actives": memberAudience(() => true),
+      "Nouvelles membres": memberAudience((item) => new Date(item.joinDate) >= recentLimit),
+      Partenaires: {
+        email: activePartners.filter((item) => item.email.trim().length > 0).length,
+        whatsapp: activePartners.filter((item) => item.phone.trim().length > 0).length,
+      },
+      "Bureau exécutif": { email: 8, whatsapp: 8 },
+    } as Record<string, { email: number; whatsapp: number }>;
   }, [members.items, partners.items]);
+
+  const audienceCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(audienceBreakdown).map(([audience, counts]) => [
+          audience,
+          Math.max(counts.email, counts.whatsapp),
+        ]),
+      ) as Record<string, number>,
+    [audienceBreakdown],
+  );
+
+  function countRecipients(audience: string, channels: NewsletterChannel[]): number {
+    const counts = audienceBreakdown[audience] ?? { email: 0, whatsapp: 0 };
+    if (channels.length === 0) return 0;
+    return Math.max(...channels.map((channel) => counts[channel]));
+  }
+
+  function openPreview(item: Newsletter, channel?: NewsletterChannel) {
+    const channels = getNewsletterChannels(item);
+    setPreviewChannel(channel && channels.includes(channel) ? channel : channels[0]);
+    setPreview(item);
+  }
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -252,7 +299,9 @@ function NewslettersPanel() {
       .filter((item) => {
         const matchesSearch =
           !query ||
-          `${item.subject} ${item.preheader} ${item.audience}`.toLowerCase().includes(query);
+          `${item.subject} ${item.preheader} ${item.audience} ${formatNewsletterChannels(getNewsletterChannels(item))}`
+            .toLowerCase()
+            .includes(query);
         const matchesStatus = !statusFilter || item.status === statusFilter;
         return matchesSearch && matchesStatus;
       })
@@ -273,6 +322,7 @@ function NewslettersPanel() {
       preheader: item.preheader,
       content: item.content,
       audience: item.audience,
+      channels: getNewsletterChannels(item),
       status: item.status,
       scheduledAt: item.scheduledAt ? toDateTimeInput(item.scheduledAt) : "",
     });
@@ -285,13 +335,29 @@ function NewslettersPanel() {
     setEditing(null);
   }
 
+  function toggleChannel(channel: NewsletterChannel) {
+    setForm((current) => {
+      const active = current.channels.includes(channel);
+      if (active && current.channels.length === 1) return current;
+      return {
+        ...current,
+        channels: active
+          ? current.channels.filter((item) => item !== channel)
+          : [...current.channels, channel],
+      };
+    });
+    setErrors((current) => ({ ...current, channels: undefined }));
+  }
+
   function save(sendNow = false) {
     const nextErrors: Partial<Record<keyof NewsletterFormState, string>> = {};
+    if (form.channels.length === 0)
+      nextErrors.channels = "Choisissez au moins un canal d'envoi (e-mail ou WhatsApp).";
     if (form.subject.trim().length < 5) nextErrors.subject = "Le sujet doit contenir au moins 5 caractères.";
-    if (form.preheader.trim().length < 10)
+    if (form.channels.includes("email") && form.preheader.trim().length < 10)
       nextErrors.preheader = "Ajoutez un texte de pré-en-tête d'au moins 10 caractères.";
     if (form.content.trim().length < 20)
-      nextErrors.content = "Rédigez le contenu de la newsletter.";
+      nextErrors.content = "Rédigez le contenu du message.";
     if (form.status === "scheduled" && !form.scheduledAt)
       nextErrors.scheduledAt = "Choisissez la date et l'heure d'envoi.";
     setErrors(nextErrors);
@@ -301,15 +367,17 @@ function NewslettersPanel() {
     }
 
     const status: Newsletter["status"] = sendNow ? "sent" : form.status;
+    const channelLabel = formatNewsletterChannels(form.channels);
     const payload = {
       subject: form.subject.trim(),
       preheader: form.preheader.trim(),
       content: form.content.trim(),
       audience: form.audience,
+      channels: form.channels,
       status,
       scheduledAt: form.status === "scheduled" ? new Date(form.scheduledAt).toISOString() : undefined,
       sentAt: sendNow ? new Date().toISOString() : editing?.sentAt,
-      recipients: audienceCounts[form.audience] ?? 0,
+      recipients: countRecipients(form.audience, form.channels),
       openRate: sendNow ? undefined : editing?.openRate,
       createdAt: editing?.createdAt ?? new Date().toISOString(),
     };
@@ -321,13 +389,13 @@ function NewslettersPanel() {
     } else {
       newsletters.create(payload);
       logActivity(
-        `${sendNow ? "Envoi" : "Création"} de la newsletter « ${payload.subject} »`,
+        `${sendNow ? "Envoi" : "Création"} de la newsletter « ${payload.subject} » (${channelLabel})`,
         "Communication",
       );
       toast.success(
-        sendNow ? "Newsletter envoyée" : "Newsletter créée",
+        sendNow ? "Message envoyé (simulation)" : "Newsletter créée",
         sendNow
-          ? `Envoi simulé à ${formatNumber(payload.recipients)} destinataires.`
+          ? `Envoi simulé par ${channelLabel} à ${formatNumber(payload.recipients)} destinataires.`
           : "La newsletter apparaît dans la liste.",
       );
     }
@@ -335,13 +403,16 @@ function NewslettersPanel() {
   }
 
   async function sendNewsletter(item: Newsletter) {
+    const channels = getNewsletterChannels(item);
+    const channelLabel = formatNewsletterChannels(channels);
+    const recipients = countRecipients(item.audience, channels) || item.recipients;
     const accepted = await confirm({
-      title: "Envoyer cette newsletter ?",
+      title: "Envoyer ce message ?",
       message: (
         <>
-          L&apos;envoi de <strong>« {item.subject} »</strong> à{" "}
-          <strong>{formatNumber(audienceCounts[item.audience] ?? item.recipients)} destinataires</strong>{" "}
-          est simulé dans cette maquette. Aucun e-mail réel ne sera expédié.
+          L&apos;envoi de <strong>« {item.subject} »</strong> par <strong>{channelLabel}</strong> à{" "}
+          <strong>{formatNumber(recipients)} destinataires</strong> est simulé dans cette maquette.
+          Aucun e-mail ni message WhatsApp réel ne sera expédié.
         </>
       ),
       confirmLabel: "Lancer l'envoi simulé",
@@ -350,11 +421,14 @@ function NewslettersPanel() {
     newsletters.update(item.id, {
       status: "sent",
       sentAt: new Date().toISOString(),
-      recipients: audienceCounts[item.audience] ?? item.recipients,
+      recipients,
       openRate: undefined,
     });
-    logActivity(`Envoi simulé de la newsletter « ${item.subject} »`, "Communication");
-    toast.success("Envoi simulé terminé", "Les statistiques d'ouverture apparaîtront dans le rapport.");
+    logActivity(`Envoi simulé (${channelLabel}) de la newsletter « ${item.subject} »`, "Communication");
+    toast.success(
+      "Envoi simulé terminé",
+      "Le suivi d'ouverture e-mail et la diffusion WhatsApp restent simulés dans cette maquette.",
+    );
   }
 
   async function removeNewsletter(item: Newsletter) {
@@ -381,7 +455,18 @@ function NewslettersPanel() {
       render: (item) => (
         <div className="min-w-0 max-w-[340px]">
           <p className="truncate text-[12px] font-medium text-ink-900">{item.subject}</p>
-          <p className="mt-0.5 truncate text-[10px] text-ink-400">{item.preheader}</p>
+          <p className="mt-0.5 truncate text-[10px] text-ink-400">{item.preheader || "Message WhatsApp"}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {getNewsletterChannels(item).map((channel) => (
+              <Badge
+                key={channel}
+                tone={channel === "email" ? "brand" : "emerald"}
+                className="px-1.5 py-0 text-[9.5px] leading-4"
+              >
+                {channel === "email" ? "E-mail" : "WhatsApp"}
+              </Badge>
+            ))}
+          </div>
         </div>
       ),
     },
@@ -412,16 +497,24 @@ function NewslettersPanel() {
     {
       key: "recipients",
       header: "Destinataires",
-      render: (item) => (
-        <div>
-          <p className="text-[11.5px] font-medium tabular-nums text-ink-800">
-            {formatNumber(item.recipients)}
-          </p>
-          <p className="text-[9.5px] text-ink-400">
-            {item.openRate ? `${item.openRate.toFixed(1).replace(".", ",")} % d'ouverture` : "Ouverture en attente"}
-          </p>
-        </div>
-      ),
+      render: (item) => {
+        const channels = getNewsletterChannels(item);
+        const helper = item.openRate
+          ? `${item.openRate.toFixed(1).replace(".", ",")} % d'ouverture`
+          : channels.includes("whatsapp") && !channels.includes("email")
+            ? "Diffusion WhatsApp simulée"
+            : channels.includes("whatsapp")
+              ? "E-mail + WhatsApp"
+              : "Ouverture en attente";
+        return (
+          <div>
+            <p className="text-[11.5px] font-medium tabular-nums text-ink-800">
+              {formatNumber(item.recipients)}
+            </p>
+            <p className="text-[9.5px] text-ink-400">{helper}</p>
+          </div>
+        );
+      },
     },
     {
       key: "actions",
@@ -431,7 +524,7 @@ function NewslettersPanel() {
         <div className="flex items-center justify-end gap-0.5">
           <button
             type="button"
-            onClick={() => setPreview(item)}
+            onClick={() => openPreview(item)}
             aria-label={`Aperçu de ${item.subject}`}
             className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 transition hover:bg-brand-50 hover:text-brand-700"
           >
@@ -468,6 +561,11 @@ function NewslettersPanel() {
     },
   ];
 
+  const hasEmail = form.channels.includes("email");
+  const hasWhatsapp = form.channels.includes("whatsapp");
+  const selectedRecipients = countRecipients(form.audience, form.channels);
+  const selectedAudienceSplit = audienceBreakdown[form.audience] ?? { email: 0, whatsapp: 0 };
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -494,8 +592,8 @@ function NewslettersPanel() {
       </div>
 
       <SimulationNotice>
-        Les envois, taux d&apos;ouverture et destinataires sont simulés. Aucune connexion à un service
-        d&apos;e-mailing réel n&apos;est établie.
+        Les envois par e-mail et WhatsApp, taux d&apos;ouverture et destinataires sont simulés. Aucune connexion à un
+        service d&apos;e-mailing ou à l&apos;API WhatsApp Business n&apos;est établie.
       </SimulationNotice>
 
       <PanelHeading
@@ -544,11 +642,20 @@ function NewslettersPanel() {
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-400">
                   <Badge tone="brand">{item.audience}</Badge>
+                  {getNewsletterChannels(item).map((channel) => (
+                    <Badge
+                      key={channel}
+                      tone={channel === "email" ? "brand" : "emerald"}
+                      className="px-1.5 py-0 text-[9.5px] leading-4"
+                    >
+                      {channel === "email" ? "E-mail" : "WhatsApp"}
+                    </Badge>
+                  ))}
                   <span>{formatNumber(item.recipients)} destinataires</span>
                   {item.openRate ? <span>· {item.openRate.toFixed(1).replace(".", ",")} % d&apos;ouverture</span> : null}
                 </div>
                 <div className="mt-2.5 flex justify-end gap-0.5 border-t border-ink-100 pt-2">
-                  <button type="button" onClick={() => setPreview(item)} className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 hover:bg-brand-50 hover:text-brand-700" aria-label="Aperçu"><Eye className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => openPreview(item)} className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 hover:bg-brand-50 hover:text-brand-700" aria-label="Aperçu"><Eye className="h-3.5 w-3.5" /></button>
                   {item.status !== "sent" ? <button type="button" onClick={() => void sendNewsletter(item)} className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 hover:bg-emerald-50 hover:text-emerald-700" aria-label="Envoyer"><Send className="h-3.5 w-3.5" /></button> : null}
                   <button type="button" onClick={() => openEdit(item)} className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 hover:bg-brand-50 hover:text-brand-700" aria-label="Modifier"><Pencil className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => void removeNewsletter(item)} className="flex h-7 w-7 items-center justify-center rounded-md text-ink-400 hover:bg-red-50 hover:text-red-600" aria-label="Supprimer"><Trash2 className="h-3.5 w-3.5" /></button>
@@ -564,7 +671,7 @@ function NewslettersPanel() {
         onClose={closeModal}
         size="xl"
         title={editing ? "Modifier la newsletter" : "Nouvelle newsletter"}
-        description="Composez votre message et choisissez l'audience. L'envoi reste simulé."
+        description="Composez votre message et choisissez l'audience et les canaux (e-mail, WhatsApp). L'envoi reste simulé."
         footer={
           <>
             <Button variant="outline" onClick={closeModal}>Annuler</Button>
@@ -581,32 +688,92 @@ function NewslettersPanel() {
         <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
           <div className="space-y-4">
             <Input
-              label="Sujet"
+              label={hasEmail && hasWhatsapp ? "Sujet / titre du message" : hasWhatsapp ? "Titre du message WhatsApp" : "Sujet"}
               required
               value={form.subject}
               onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value }))}
               error={errors.subject}
               placeholder="AFSHCI Infos #25 — Les rendez-vous du trimestre"
             />
-            <Input
-              label="Pré-en-tête"
-              required
-              value={form.preheader}
-              onChange={(event) => setForm((current) => ({ ...current, preheader: event.target.value }))}
-              error={errors.preheader}
-              placeholder="Le texte visible à côté du sujet dans la boîte de réception."
-            />
+            {hasEmail ? (
+              <Input
+                label="Pré-en-tête"
+                required
+                value={form.preheader}
+                onChange={(event) => setForm((current) => ({ ...current, preheader: event.target.value }))}
+                error={errors.preheader}
+                placeholder="Le texte visible à côté du sujet dans la boîte de réception."
+              />
+            ) : null}
             <Textarea
-              label="Contenu de l'e-mail"
+              label={hasEmail && hasWhatsapp ? "Contenu du message" : hasWhatsapp ? "Contenu du message WhatsApp" : "Contenu de l'e-mail"}
               required
               value={form.content}
               onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
               error={errors.content}
               className="min-h-[240px]"
-              hint="Séparez les paragraphes par une ligne vide. Le rendu est volontairement simple dans la maquette."
+              hint={
+                hasWhatsapp && !hasEmail
+                  ? "Rédigez un message court et lisible sur mobile. Séparez les paragraphes par une ligne vide."
+                  : hasWhatsapp
+                    ? "Séparez les paragraphes par une ligne vide. Pour WhatsApp, privilégiez un message court et lisible sur mobile."
+                    : "Séparez les paragraphes par une ligne vide. Le rendu est volontairement simple dans la maquette."
+              }
             />
           </div>
           <div className="space-y-4">
+            <div>
+              <p className="mb-1.5 flex items-center gap-1 text-[13px] font-medium text-ink-700">
+                Canaux d&apos;envoi
+                <span className="text-red-500" aria-hidden="true">*</span>
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(["email", "whatsapp"] as const).map((channel) => {
+                  const active = form.channels.includes(channel);
+                  const Icon = channel === "email" ? Mail : MessageCircle;
+                  return (
+                    <button
+                      key={channel}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleChannel(channel)}
+                      className={cn(
+                        "flex items-start gap-2 rounded-lg border px-3 py-2.5 text-left transition",
+                        active
+                          ? "border-brand-400 bg-brand-50 text-brand-900 ring-1 ring-brand-200"
+                          : "border-ink-200 bg-white text-ink-500 hover:border-ink-300",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+                          active ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-500",
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[12px] font-semibold">
+                          {channel === "email" ? "E-mail" : "WhatsApp"}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] leading-4 text-ink-400">
+                          {channel === "email" ? "Adresses e-mail" : "Numéros de téléphone"}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.channels ? (
+                <p className="mt-1.5 text-xs text-red-600" role="alert">
+                  {errors.channels}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-[10px] leading-4 text-ink-400">
+                  Sélectionnez un ou plusieurs canaux. WhatsApp permet de joindre les membres sans adresse e-mail.
+                </p>
+              )}
+            </div>
             <Select
               label="Audience"
               value={form.audience}
@@ -642,7 +809,18 @@ function NewslettersPanel() {
                 Estimation des destinataires
               </p>
               <p className="mt-1 text-2xl font-semibold tracking-tight text-ink-900">
-                {formatNumber(audienceCounts[form.audience] ?? 0)}
+                {formatNumber(selectedRecipients)}
+              </p>
+              <p className="mt-1 text-[10px] leading-4 text-ink-400">
+                {form.channels.length === 0
+                  ? "Sélectionnez au moins un canal d'envoi pour estimer les destinataires."
+                  : (
+                    <>
+                      {hasEmail ? `E-mail : ${formatNumber(selectedAudienceSplit.email)}` : null}
+                      {hasEmail && hasWhatsapp ? " · " : null}
+                      {hasWhatsapp ? `WhatsApp : ${formatNumber(selectedAudienceSplit.whatsapp)}` : null}
+                    </>
+                  )}
               </p>
               <p className="mt-1 text-[10px] leading-4 text-ink-400">
                 Calcul simulé à partir des membres et partenaires actifs de la base.
@@ -656,85 +834,163 @@ function NewslettersPanel() {
                   toast.info("Ajoutez un sujet", "Le sujet est nécessaire pour afficher l'aperçu.");
                   return;
                 }
-                setPreview({
-                  id: editing?.id ?? "preview",
-                  subject: form.subject,
-                  preheader: form.preheader,
-                  content: form.content,
-                  audience: form.audience,
-                  status: form.status,
-                  recipients: audienceCounts[form.audience] ?? 0,
-                  createdAt: new Date().toISOString(),
-                });
+                const channels = form.channels.length > 0 ? form.channels : (["email"] as NewsletterChannel[]);
+                openPreview(
+                  {
+                    id: editing?.id ?? "preview",
+                    subject: form.subject,
+                    preheader: form.preheader,
+                    content: form.content,
+                    audience: form.audience,
+                    channels,
+                    status: form.status,
+                    recipients: countRecipients(form.audience, channels),
+                    createdAt: new Date().toISOString(),
+                  },
+                  channels[0],
+                );
               }}
             >
               <Eye className="h-4 w-4" />
-              Aperçu de l&apos;e-mail
+              Aperçu du message
             </Button>
           </div>
         </div>
       </Modal>
 
-      <NewsletterPreview newsletter={preview} onClose={() => setPreview(null)} />
+      <NewsletterPreview
+        newsletter={preview}
+        channel={previewChannel}
+        onChannelChange={setPreviewChannel}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }
 
 function NewsletterPreview({
   newsletter,
+  channel,
+  onChannelChange,
   onClose,
 }: {
   newsletter: Newsletter | null;
+  channel: NewsletterChannel;
+  onChannelChange: (channel: NewsletterChannel) => void;
   onClose: () => void;
 }) {
+  const channels = newsletter ? getNewsletterChannels(newsletter) : [];
+  const activeChannel = channels.includes(channel) ? channel : (channels[0] ?? "email");
   return (
     <Modal
       open={Boolean(newsletter)}
       onClose={onClose}
       size="lg"
-      title="Aperçu de la newsletter"
-      description="Rendu simplifié de l'e-mail — les liens et images sont simulés."
+      title="Aperçu du message"
+      description={
+        activeChannel === "email"
+          ? "Rendu simplifié de l'e-mail — aucun envoi réel, les liens et images sont simulés."
+          : "Rendu simplifié du message WhatsApp — aucun envoi réel n'est effectué."
+      }
       footer={<Button variant="outline" onClick={onClose}>Fermer</Button>}
     >
       {newsletter ? (
-        <div className="overflow-hidden rounded-xl border border-ink-200">
-          <div className="flex items-center justify-between border-b border-ink-100 bg-ink-50 px-4 py-2.5">
-            <p className="text-[10px] text-ink-400">
-              De : <span className="font-medium text-ink-600">AFSHCI &lt;contact@afshci.ci&gt;</span>
-            </p>
-            <Badge tone={communicationStatusMeta[newsletter.status].tone}>
-              {communicationStatusMeta[newsletter.status].label}
-            </Badge>
-          </div>
-          <div className="bg-white p-5 sm:p-7">
-            <div className="border-b border-ink-100 pb-4">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-ink-100 p-1">
-                  <img src="/logo-afshci.jpg" alt="" className="h-full w-full object-contain" />
-                </span>
-                <div>
-                  <p className="text-[11px] font-semibold tracking-[0.12em] text-ink-900">AFSHCI</p>
-                  <p className="text-[9px] text-ink-400">Les femmes de l&apos;hospitalité ivoirienne</p>
+        <div className="space-y-4">
+          {channels.length > 1 ? (
+            <div role="tablist" aria-label="Canal d'aperçu" className="inline-flex rounded-lg bg-ink-100 p-1">
+              {channels.map((item) => {
+                const Icon = item === "email" ? Mail : MessageCircle;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeChannel === item}
+                    onClick={() => onChannelChange(item)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-semibold transition",
+                      activeChannel === item
+                        ? "bg-white text-brand-800 shadow-sm"
+                        : "text-ink-500 hover:text-ink-700",
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {item === "email" ? "E-mail" : "WhatsApp"}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {activeChannel === "email" ? (
+            <div className="overflow-hidden rounded-xl border border-ink-200">
+              <div className="flex items-center justify-between border-b border-ink-100 bg-ink-50 px-4 py-2.5">
+                <p className="text-[10px] text-ink-400">
+                  De : <span className="font-medium text-ink-600">AFSHCI &lt;contact@afshci.ci&gt;</span>
+                </p>
+                <Badge tone={communicationStatusMeta[newsletter.status].tone}>
+                  {communicationStatusMeta[newsletter.status].label}
+                </Badge>
+              </div>
+              <div className="bg-white p-5 sm:p-7">
+                <div className="border-b border-ink-100 pb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-ink-100 p-1">
+                      <img src="/logo-afshci.jpg" alt="" className="h-full w-full object-contain" />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-semibold tracking-[0.12em] text-ink-900">AFSHCI</p>
+                      <p className="text-[9px] text-ink-400">Les femmes de l&apos;hospitalité ivoirienne</p>
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-4 text-[15px] font-semibold leading-6 text-ink-900">{newsletter.subject}</p>
+                <p className="mt-1 text-[10.5px] text-ink-400">{newsletter.preheader}</p>
+                <div className="mt-4 space-y-3 text-[12px] leading-6 text-ink-600">
+                  {newsletter.content.split(/\n{2,}/).map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+                <div className="mt-6 rounded-lg bg-brand-950 px-4 py-4 text-center">
+                  <p className="text-[11px] font-semibold text-gold-200">AFSHCI</p>
+                  <p className="mt-1 text-[9.5px] leading-4 text-white/50">
+                    Cocody, Riviera 3 · Abidjan · contact@afshci.ci
+                  </p>
                 </div>
               </div>
+              <div className="border-t border-ink-100 bg-ink-50 px-4 py-2 text-center text-[9px] text-ink-400">
+                Vous recevez ce message car vous êtes membre de l&apos;AFSHCI. Se désabonner · Gérer mes préférences
+              </div>
             </div>
-            <p className="mt-4 text-[15px] font-semibold leading-6 text-ink-900">{newsletter.subject}</p>
-            <p className="mt-1 text-[10.5px] text-ink-400">{newsletter.preheader}</p>
-            <div className="mt-4 space-y-3 text-[12px] leading-6 text-ink-600">
-              {newsletter.content.split(/\n{2,}/).map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-emerald-100 bg-[#EEF7F0]">
+              <div className="flex items-center gap-2.5 border-b border-emerald-100 bg-white px-4 py-2.5">
+                <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-ink-100 p-1">
+                  <img src="/logo-afshci.jpg" alt="" className="h-full w-full object-contain" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold text-ink-900">AFSHCI</p>
+                  <p className="text-[9px] text-ink-400">Message WhatsApp — aperçu simulé</p>
+                </div>
+                <Badge tone="emerald">WhatsApp</Badge>
+              </div>
+              <div className="px-4 py-6 sm:px-8">
+                <div className="ml-auto max-w-[460px] rounded-2xl rounded-tr-sm bg-white p-4 shadow-[0_10px_26px_-18px_rgba(43,11,59,0.45)]">
+                  <p className="text-[12.5px] font-semibold leading-5 text-ink-900">{newsletter.subject}</p>
+                  <div className="mt-2 space-y-2 text-[12px] leading-6 text-ink-700">
+                    {newsletter.content.split(/\n{2,}/).map((paragraph, index) => (
+                      <p key={index}>{paragraph}</p>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-right text-[9px] text-ink-400">AFSHCI · aperçu</p>
+                </div>
+                <p className="mt-5 text-center text-[9.5px] leading-4 text-ink-500">
+                  Vous recevez ce message car vous avez accepté les communications WhatsApp de l&apos;AFSHCI.
+                  Répondez STOP pour ne plus les recevoir.
+                </p>
+              </div>
             </div>
-            <div className="mt-6 rounded-lg bg-brand-950 px-4 py-4 text-center">
-              <p className="text-[11px] font-semibold text-gold-200">AFSHCI</p>
-              <p className="mt-1 text-[9.5px] leading-4 text-white/50">
-                Cocody, Riviera 3 · Abidjan · contact@afshci.ci
-              </p>
-            </div>
-          </div>
-          <div className="border-t border-ink-100 bg-ink-50 px-4 py-2 text-center text-[9px] text-ink-400">
-            Vous recevez ce message car vous êtes membre de l&apos;AFSHCI. Se désabonner · Gérer mes préférences
-          </div>
+          )}
         </div>
       ) : null}
     </Modal>

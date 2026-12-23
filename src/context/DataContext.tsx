@@ -210,6 +210,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
     seedNewsletters,
     "nl",
   );
+  useEffect(() => {
+    const channelById = new Map(seedNewsletters.map((item) => [item.id, item.channels]));
+    newsletters.replace(
+      newsletters.items.map((item) =>
+        !item.channels?.length && channelById.get(item.id)
+          ? { ...item, channels: channelById.get(item.id) }
+          : item,
+      ),
+    );
+  }, []);
   const socialPosts = useCollection<SocialPost>(
     STORAGE_KEYS.socialPosts,
     seedSocialPosts,

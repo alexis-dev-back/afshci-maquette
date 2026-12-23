@@ -17,7 +17,7 @@ export function PrivacyPage() {
         <section>
           <h2 className="text-lg font-bold text-[#341342]">Newsletter</h2>
           <p className="mt-2 text-sm leading-7 text-ink-600">
-            Le formulaire de newsletter sert actuellement à tester l’interface : aucune adresse n’est envoyée à une liste de diffusion. L’activation d’un service réel devra préciser le responsable du traitement, les finalités, la durée de conservation, les modalités de désinscription et les coordonnées de contact.
+            Le formulaire de newsletter sert actuellement à tester l’interface : aucune adresse e-mail ni aucun numéro WhatsApp n’est envoyé à une liste de diffusion, et aucun message réel n’est expédié. L’activation d’un service réel d’e-mailing ou d’une API WhatsApp Business devra préciser le responsable du traitement, les finalités, la durée de conservation, le recueil du consentement, les modalités de désinscription et les coordonnées de contact.
           </p>
         </section>
         <section>
