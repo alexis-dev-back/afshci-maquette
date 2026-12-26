@@ -1,11 +1,13 @@
 ﻿import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
+  ArrowRight,
   ChevronDown,
   Facebook,
   Instagram,
   Linkedin,
   Mail,
+  MapPin,
   Menu,
   Search,
   X,
@@ -34,21 +36,26 @@ export function PublicHeader() {
   }, [location.pathname]);
 
   return (
-    <header className="sticky top-0 z-50 bg-white">
-      <div className="bg-[#4B0F5F] text-white">
-        <div className="mx-auto flex h-[34px] max-w-[1200px] items-center justify-between px-5 text-[11.5px] sm:px-10 lg:px-[60px]">
-          <div className="flex items-center gap-5">
+    <header className="sticky top-0 z-50 border-b border-[#E7E1EC] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+      {/* Utility bar */}
+      <div className="hidden border-b border-[#ECE7F0] bg-[#F6F4F8] text-[#5E5468] sm:block">
+        <div className="mx-auto flex h-[36px] max-w-[1320px] items-center justify-between gap-4 px-5 text-[12px] lg:px-10">
+          <div className="flex items-center gap-6">
             <a
               href="mailto:contact@afshci.ci"
-              className="inline-flex items-center gap-2 transition hover:text-[#E9BC55]"
+              className="inline-flex items-center gap-2 transition hover:text-[#4B0F5F]"
             >
-              <Mail className="h-3 w-3" />
+              <Mail className="h-3.5 w-3.5" />
               <span>contact@afshci.ci</span>
             </a>
+            <span className="hidden items-center gap-2 md:inline-flex">
+              <MapPin className="h-3.5 w-3.5" />
+              Abidjan, Côte d’Ivoire
+            </span>
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="hidden text-[11px] text-white/85 sm:inline">Suivez-nous sur :</span>
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-3">
+            <span className="hidden text-[11.5px] text-[#7A6F85] md:inline">Suivez-nous</span>
+            <div className="flex items-center gap-1">
               {socials.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -58,9 +65,9 @@ export function PublicHeader() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={social.label}
-                    className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#4B0F5F] transition hover:bg-[#E9BC55]"
+                    className="flex h-7 w-7 items-center justify-center text-[#5E5468] transition hover:text-[#4B0F5F]"
                   >
-                    <Icon className="h-3 w-3" strokeWidth={2.2} />
+                    <Icon className="h-3.5 w-3.5" strokeWidth={2} />
                   </a>
                 );
               })}
@@ -69,10 +76,11 @@ export function PublicHeader() {
         </div>
       </div>
 
-      <div className="mx-auto flex h-[82px] max-w-[1200px] items-center justify-between gap-3 px-5 sm:px-10 lg:px-[60px]">
-        <SiteLogo />
+      {/* Main bar */}
+      <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 lg:h-[78px] lg:px-10">
+        <SiteLogo className="[&>img]:h-[56px] [&>img]:w-[56px] [&_span>span:first-child]:text-[21px] [&_span>span:last-child]:hidden" />
 
-        <nav className="hidden items-center lg:flex" aria-label="Navigation principale">
+        <nav className="hidden h-full items-center xl:flex" aria-label="Navigation principale">
           {publicNav.map((item) => {
             const active =
               item.to === "/"
@@ -81,12 +89,12 @@ export function PublicHeader() {
                   location.pathname.startsWith(`${item.to}/`);
 
             return (
-              <div key={item.label} className="group relative">
+              <div key={item.label} className="group relative flex h-full items-center">
                 <NavLink
                   to={item.to}
                   className={cn(
-                    "relative flex h-[82px] items-center gap-1 whitespace-nowrap px-1.5 text-[12.5px] font-medium transition hover:text-[#6B2189] xl:px-3 xl:text-[13.5px]",
-                    active ? "text-[#6B2189]" : "text-[#382E42]",
+                    "relative flex h-full items-center gap-1 whitespace-nowrap px-3 text-[15px] font-extrabold tracking-[-0.01em] transition",
+                    active ? "text-[#4B0F5F]" : "text-[#1E1428] hover:text-[#4B0F5F]",
                   )}
                 >
                   <span>{item.label}</span>
@@ -95,20 +103,24 @@ export function PublicHeader() {
                   ) : null}
                   <span
                     className={cn(
-                      "absolute bottom-0 left-1.5 right-1.5 h-[2px] rounded-full bg-[#6B2189] transition-opacity",
-                      active ? "opacity-100" : "opacity-0",
+                      "absolute bottom-0 left-3 right-3 h-[3px] bg-[#4B0F5F] transition-opacity",
+                      active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
                     )}
                   />
                 </NavLink>
                 {item.children ? (
-                  <div className="invisible absolute left-0 top-full z-30 min-w-[215px] translate-y-1 rounded-lg border border-[#ECE6F0] bg-white py-2 opacity-0 shadow-[0_18px_38px_-20px_rgba(45,12,60,0.3)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                  <div className="invisible absolute left-0 top-full z-30 w-[270px] translate-y-1 border border-[#E7E1EC] bg-white p-2 opacity-0 shadow-[0_24px_48px_-24px_rgba(27,15,38,0.35)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                    <p className="px-3 pb-1.5 pt-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8A7F94]">
+                      {item.label}
+                    </p>
                     {item.children.map((child) => (
                       <Link
                         key={child.label}
                         to={child.to}
-                        className="block px-4 py-2 text-[12.5px] text-[#4D465C] transition hover:bg-[#F8F1FB] hover:text-[#6B2189]"
+                        className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13.5px] font-semibold text-[#33253F] transition hover:bg-[#F6F4F8] hover:text-[#4B0F5F]"
                       >
                         {child.label}
+                        <ArrowRight className="h-3.5 w-3.5 opacity-50" />
                       </Link>
                     ))}
                   </div>
@@ -125,15 +137,16 @@ export function PublicHeader() {
             aria-label={searchOpen ? "Fermer la recherche" : "Rechercher"}
             aria-expanded={searchOpen}
             aria-controls="public-search-panel"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#382E42] transition hover:bg-[#F6F0F9] hover:text-[#6B2189]"
+            className="flex h-10 w-10 items-center justify-center border border-transparent text-[#1E1428] transition hover:border-[#E7E1EC] hover:text-[#4B0F5F]"
           >
-            {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
+            {searchOpen ? <X className="h-[19px] w-[19px]" /> : <Search className="h-[19px] w-[19px]" />}
           </button>
           <Link
             to="/adherer"
-            className="hidden h-[38px] items-center justify-center rounded-[4px] bg-[#E2B34A] px-4 text-[13px] font-bold text-[#422709] transition hover:bg-[#EDC463] sm:inline-flex"
+            className="group hidden h-10 items-center justify-center gap-2 bg-[#4B0F5F] px-5 text-[13.5px] font-bold text-white transition hover:bg-[#2A0B3B] sm:inline-flex"
           >
             Adhérer
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <button
             type="button"
@@ -141,7 +154,7 @@ export function PublicHeader() {
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={open}
             aria-controls="public-mobile-menu"
-            className="flex h-9 w-9 items-center justify-center rounded-md text-[#382E42] transition hover:bg-[#F6F0F9] lg:hidden"
+            className="flex h-10 w-10 items-center justify-center border border-[#E7E1EC] text-[#1E1428] transition hover:text-[#4B0F5F] xl:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -149,25 +162,25 @@ export function PublicHeader() {
       </div>
 
       {searchOpen ? (
-        <div id="public-search-panel" className="border-t border-[#EEE8F2] bg-white shadow-[0_14px_24px_-22px_rgba(45,12,60,0.4)]">
+        <div id="public-search-panel" className="border-t border-[#E7E1EC] bg-white">
           <form
-            className="mx-auto flex max-w-[1200px] items-center gap-3 px-5 py-3 sm:px-10 lg:px-[60px]"
+            className="mx-auto flex max-w-[1320px] items-center gap-3 px-5 py-4 lg:px-10"
             onSubmit={(event) => {
               event.preventDefault();
               window.location.assign(`/actualites?q=${encodeURIComponent(query)}`);
             }}
           >
-            <Search className="h-4 w-4 text-[#8A7A95]" />
+            <Search className="h-5 w-5 shrink-0 text-[#8A7F94]" />
             <input
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher une actualité, un événement…"
-              className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-[#A498AD]"
+              className="h-10 flex-1 border-0 bg-transparent text-[15px] text-[#1E1428] outline-none placeholder:text-[#A095AA]"
             />
             <button
               type="submit"
-              className="rounded-[4px] bg-[#6B2189] px-4 py-2 text-xs font-semibold text-white"
+              className="h-10 bg-[#4B0F5F] px-5 text-[13px] font-bold text-white transition hover:bg-[#2A0B3B]"
             >
               Rechercher
             </button>
@@ -176,20 +189,21 @@ export function PublicHeader() {
       ) : null}
 
       {open ? (
-        <div id="public-mobile-menu" className="border-t border-[#EEE8F2] bg-white lg:hidden">
-          <nav className="mx-auto flex max-w-[1200px] flex-col px-5 py-3 sm:px-10" aria-label="Navigation mobile">
+        <div id="public-mobile-menu" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[#E7E1EC] bg-white xl:hidden">
+          <nav className="mx-auto flex max-w-[1320px] flex-col px-5 py-2" aria-label="Navigation mobile">
             {publicNav.map((item) => item.children ? (
-              <details key={item.label} className="border-b border-[#F4EFF7] py-2.5 last:border-0">
-                <summary className="cursor-pointer list-none text-[14px] font-medium text-[#3B3145]">
+              <details key={item.label} className="group border-b border-[#EFEAF3]">
+                <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[15px] font-extrabold text-[#1E1428]">
                   {item.label}
+                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
                 </summary>
-                <div className="mt-2 flex flex-col border-l-2 border-[#E5CEF1] pl-3">
+                <div className="flex flex-col border-l-2 border-[#4B0F5F] pb-2 pl-3">
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
                       to={child.to}
                       onClick={() => setOpen(false)}
-                      className="py-2 text-[13px] text-[#5F5268] hover:text-[#6B2189]"
+                      className="py-2.5 text-[13.5px] font-semibold text-[#5E5468] hover:text-[#4B0F5F]"
                     >
                       {child.label}
                     </Link>
@@ -201,7 +215,7 @@ export function PublicHeader() {
                 key={item.label}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="border-b border-[#F4EFF7] py-2.5 text-[14px] font-medium text-[#3B3145] last:border-0"
+                className="border-b border-[#EFEAF3] py-3.5 text-[15px] font-extrabold text-[#1E1428]"
               >
                 {item.label}
               </Link>
@@ -209,9 +223,10 @@ export function PublicHeader() {
             <Link
               to="/adherer"
               onClick={() => setOpen(false)}
-              className="mt-3 rounded-[4px] bg-[#E2B34A] px-5 py-2.5 text-center text-sm font-bold text-[#422709]"
+              className="my-4 flex h-11 items-center justify-center gap-2 bg-[#4B0F5F] px-5 text-center text-sm font-bold text-white"
             >
               Adhérer
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </nav>
         </div>

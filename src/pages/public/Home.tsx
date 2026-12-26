@@ -91,8 +91,38 @@ const stats = [
   { icon: Handshake, value: "À confirmer", label: "Partenaires" },
 ];
 
-const pageContainer = "mx-auto w-full max-w-[1024px] px-5 xl:max-w-[1160px]";
-const narrowContainer = "mx-auto w-full max-w-[988px] px-5 xl:max-w-[1128px]";
+const talents = [
+  { name: "Aïcha Bamba", role: "Directrice commerciale", company: "Lagune Bleue Hôtel", image: "/images/site/talent-new-1.jpg" },
+  { name: "Clarisse N’Guessan", role: "Directrice communication", company: "Ivoire Événements", image: "/images/site/talent-new-2.jpg" },
+  { name: "Mariam Ouattara", role: "Responsable formation", company: "École Hôtelière de Cocody", image: "/images/site/talent-new-3.jpg" },
+  { name: "Aya Kouassi", role: "Revenue Manager", company: "Hôtel Les Jardins d’Abidjan", image: "/images/site/talent-new-4.jpg" },
+];
+
+const partners = [
+  { name: "Hôtel Ivoire", mark: "HI" },
+  { name: "Lagune Hotels", mark: "LH" },
+  { name: "École Hôtelière Côte d’Ivoire", mark: "EH" },
+  { name: "Tourisme Pro", mark: "TP" },
+  { name: "Banque Horizon", mark: "BH" },
+  { name: "Saveurs & Savoir", mark: "SS" },
+  { name: "Digital Hospitality", mark: "DH" },
+  { name: "Fondation Akwaba", mark: "FA" },
+];
+
+const pageContainer = "mx-auto w-full max-w-[1320px] px-5 lg:px-10";
+const eyebrow = "text-[12px] font-extrabold uppercase tracking-[0.22em] text-[#6B2189]";
+const sectionTitle =
+  "mt-3 text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#1B0F26] sm:text-[42px] lg:text-[50px]";
+const sectionLead = "mx-auto mt-4 max-w-[720px] text-[15px] leading-[1.7] text-[#5E5468] sm:text-[16px]";
+
+function eventDateParts(value: string) {
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return { day: "--", month: "" };
+  return {
+    day: String(date.getDate()).padStart(2, "0"),
+    month: date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", ""),
+  };
+}
 
 export function HomePage() {
   const { news: newsData, events: eventData } = useApp();
@@ -125,573 +155,642 @@ export function HomePage() {
       if (carousel.scrollLeft >= maxScroll - 8) {
         carousel.scrollTo({ left: 0, behavior: "smooth" });
       } else {
-        carousel.scrollBy({ left: 280, behavior: "smooth" });
+        carousel.scrollBy({ left: 300, behavior: "smooth" });
       }
     }, 3500);
     return () => window.clearInterval(timer);
   }, [upcomingEvents.length]);
 
-
   return (
-    <div className="overflow-hidden bg-white text-[#2E163C]">
+    <div className="overflow-hidden bg-white text-[#1E1428]">
       <Seo
         title="Accueil"
         description="L’AFSHCI rassemble les femmes professionnelles du secteur hôtelier ivoirien et valorise leur leadership, leurs compétences et leurs initiatives."
         image={heroSlide.image}
       />
+
       {/* Hero */}
-      <section className="relative isolate h-[calc(100svh-116px)] min-h-[540px] overflow-hidden bg-[#3B0D4E]">
+      <section className="relative isolate flex min-h-[600px] items-end overflow-hidden bg-[#2A0B3B] lg:h-[calc(100svh-114px)] lg:min-h-[640px]">
         <img
           key={slide.image}
           src={slide.image}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-contain object-top lg:animate-hero-zoom lg:object-cover lg:object-[55%_center]"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_28%] sm:object-[58%_26%] lg:animate-hero-zoom lg:object-[center_30%]"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(48,8,62,0.92)_0%,rgba(58,11,75,0.82)_35%,rgba(70,15,89,0.56)_55%,rgba(76,17,95,0.18)_75%,rgba(76,17,95,0)_92%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(39,6,51,0.12)_0%,rgba(39,6,51,0)_42%,rgba(39,6,51,0.08)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(15,4,24,0.96)_0%,rgba(18,5,28,0.82)_26%,rgba(22,7,34,0.44)_52%,rgba(24,8,36,0.16)_76%,rgba(24,8,36,0.3)_100%)]" />
+        <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(15,4,24,0.88)_0%,rgba(18,5,28,0.56)_36%,rgba(18,5,28,0.08)_68%,transparent_100%)] lg:block" />
 
-        <div className={`relative z-10 ${pageContainer} h-full`}>
-          <div className="flex h-full max-w-[760px] animate-hero-in flex-col justify-end pt-12 pb-16 text-white lg:pb-24 lg:pl-[86px]">
-            <h1 className="max-w-[720px] text-[34px] font-extrabold leading-[1.07] tracking-[-0.035em] sm:text-[44px] lg:text-[52px] xl:text-[56px]">
+        <div className="absolute left-5 top-8 z-10 inline-flex items-center gap-2.5 border border-white/25 bg-black/25 px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur-sm sm:left-10 lg:top-10">
+          <span className="h-1.5 w-1.5 bg-[#E2B34A]" aria-hidden="true" />
+          AFSHCI · Côte d’Ivoire
+        </div>
+
+        <div className={`relative z-10 ${pageContainer} pb-12 pt-32 sm:pb-16 lg:pb-24`}>
+          <div className="max-w-[880px] animate-hero-in text-white">
+            <div className="flex items-center gap-3">
+              <span className="h-[3px] w-10 bg-[#E2B34A]" aria-hidden="true" />
+              <p className="text-[11.5px] font-extrabold uppercase tracking-[0.2em] text-[#F1C45A] sm:text-[12.5px]">
+                Réseau de femmes leaders en hôtellerie
+              </p>
+            </div>
+            <h1 className="mt-5 text-[34px] font-extrabold leading-[1.04] tracking-[-0.045em] sm:text-[46px] lg:text-[58px] xl:text-[64px]">
               {slide.title}
             </h1>
-            <p className="mt-4 max-w-[560px] text-[15px] font-medium leading-[1.6] text-white/90 sm:text-[17px] lg:text-[18px]">
+            <p className="mt-5 max-w-[600px] text-[15px] font-medium leading-[1.65] text-white/80 sm:text-[17px]">
               {slide.subtitle}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/a-propos"
-                className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#E2B34A] px-5 text-[14px] font-bold text-[#432808] transition hover:bg-[#EFC55E] sm:h-12 sm:px-6 sm:text-[15px]"
+                className="group inline-flex h-12 items-center gap-2.5 bg-[#E2B34A] px-6 text-[14px] font-extrabold text-[#2A1238] transition hover:bg-[#F1C45A] sm:px-7"
               >
                 Découvrir l’association
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 to="/adherer"
-                className="inline-flex h-11 items-center rounded-[4px] border border-white/90 px-5 text-[14px] font-semibold text-white transition hover:bg-white/10 sm:h-12 sm:px-6 sm:text-[15px]"
+                className="inline-flex h-12 items-center border border-white/40 px-6 text-[14px] font-extrabold text-white transition hover:border-white hover:bg-white hover:text-[#2A0B3B] sm:px-7"
               >
                 Devenir membre
               </Link>
             </div>
           </div>
         </div>
-
-
       </section>
 
       {/* Feature pillars */}
-      <section className="relative z-20 mt-10 w-full bg-[#F8F4FA] py-10 sm:py-14 lg:py-16">
-        <div className="mx-auto w-full max-w-[1128px] px-5">
+      <section className="bg-[#F6F4F8] py-16 lg:py-24">
+        <div className={pageContainer}>
           <Reveal className="text-center">
-            <h2 className="text-[32px] font-extrabold leading-[1.12] tracking-[-0.035em] text-[#5B0A75] sm:text-[42px] lg:text-[52px]">
-              Nos axes d’action
-            </h2>
-            <span className="mx-auto mt-3 block h-[7px] w-[138px] rounded-full bg-[#F4B400]" aria-hidden="true" />
-            <p className="mx-auto mt-5 max-w-[920px] text-[16px] leading-[1.6] text-[#3E3751] sm:text-[18px] lg:text-[20px]">
+            <p className={eyebrow}>Nos priorités</p>
+            <h2 className={sectionTitle}>Nos axes d’action</h2>
+            <p className={sectionLead}>
               Des initiatives concrètes pour un secteur hôtelier et touristique plus performant, inclusif et durable.
             </p>
           </Reveal>
 
-          <Reveal
-            delay={120}
-            className="mt-8 grid grid-cols-2 overflow-hidden rounded-[26px] border border-[#DCCFE5] bg-white px-2 py-5 shadow-[0_18px_38px_-28px_rgba(43,11,59,0.42)] sm:grid-cols-3 lg:grid-cols-6 lg:px-0 lg:py-7"
-          >
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-6">
             {pillars.map((pillar, index) => {
               const Icon = pillar.icon;
               return (
-                <article
-                  key={pillar.title}
-                  className={`flex min-h-[230px] flex-col items-center px-3 py-3 text-center sm:min-h-[250px] lg:min-h-[300px] lg:px-4 ${
-                    index % 2 === 1 ? "border-l border-[#E5DCEA]" : ""
-                  } ${index >= 2 ? "border-t border-[#E5DCEA] sm:border-t-0" : ""} ${index % 3 === 1 ? "sm:border-l sm:border-[#E5DCEA]" : ""} ${index % 3 === 2 ? "sm:border-l sm:border-[#E5DCEA]" : ""} lg:border-t-0 lg:border-l lg:border-[#E5DCEA]`}
-                >
-                  <Icon className="h-12 w-12 text-[#95009F] sm:h-14 sm:w-14" strokeWidth={1.8} />
-                  <h3 className="mt-4 min-h-[64px] text-[16px] font-extrabold leading-[21px] text-[#5B0A75] sm:text-[17px] sm:leading-[23px] lg:text-[20px] lg:leading-[26px]">
-                    {pillar.title}
-                  </h3>
-                  <span className="mt-1 h-[6px] w-[54px] rounded-full bg-[#F4B400]" aria-hidden="true" />
-                  <p className="mt-4 max-w-[170px] text-[14px] leading-[21px] text-[#3E3751] sm:text-[15px] sm:leading-[23px] lg:text-[16px] lg:leading-[24px]">
-                    {pillar.text}
-                  </p>
-                </article>
+                <Reveal key={pillar.title} delay={index * 60}>
+                  <article className="group relative flex h-full flex-col overflow-hidden border border-[#E4DEEA] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#4B0F5F] hover:shadow-[0_28px_54px_-34px_rgba(27,15,38,0.45)] lg:p-8">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="flex h-12 w-12 items-center justify-center bg-[#F6F4F8] text-[#4B0F5F] transition group-hover:bg-[#4B0F5F] group-hover:text-white">
+                        <Icon className="h-6 w-6" strokeWidth={1.8} />
+                      </span>
+                      <span className="text-[13px] font-extrabold tracking-[0.12em] text-[#B3A8BD]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="mt-6 text-[20px] font-extrabold leading-[1.25] tracking-[-0.025em] text-[#1B0F26] lg:text-[21px]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[#5E5468]">
+                      {pillar.text}
+                    </p>
+                    <span
+                      className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#E2B34A] transition-all duration-300 group-hover:w-full"
+                      aria-hidden="true"
+                    />
+                  </article>
+                </Reveal>
               );
             })}
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* About */}
-      <section className={`${pageContainer} py-10 sm:py-14 lg:py-16`}>
-        <div className="grid items-stretch gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] lg:gap-8">
-          <Reveal direction="left" className="h-full">
-            <div className="relative h-[260px] overflow-hidden rounded-tl-[32px] rounded-bl-[32px] rounded-tr-[10px] rounded-br-[10px] bg-[#F3EDF6] sm:h-[360px] lg:h-full lg:min-h-[460px]">
-              <img
-                src="/images/site/professionnelles-afshci.png"
-                alt="Professionnelles ivoiriennes réunies pour le tourisme"
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover object-[50%_42%]"
+      <section className={`${pageContainer} bg-white py-16 lg:py-24`}>
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <Reveal direction="left">
+            <div className="relative">
+              <div
+                className="absolute -left-4 -top-4 hidden h-full w-full border border-[#D9D1E0] lg:block"
+                aria-hidden="true"
               />
-              <div className="absolute inset-y-0 right-0 w-[26px] overflow-hidden" aria-hidden="true">
-                <div className="absolute -right-16 top-[-20px] h-[130%] w-[100px] rotate-[10deg] rounded-[999px] bg-[#E2B34A]" />
-                <div className="absolute -right-20 top-[-25px] h-[140%] w-[100px] rotate-[10deg] rounded-[999px] border-r-[22px] border-[#6B2189]" />
+              <div className="relative overflow-hidden bg-[#F6F4F8]">
+                <img
+                  src="/images/site/professionnelles-afshci.png"
+                  alt="Professionnelles ivoiriennes réunies pour le tourisme"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[280px] w-full object-cover object-[50%_40%] sm:h-[380px] lg:h-[500px]"
+                />
+                <span className="absolute bottom-0 left-0 h-[5px] w-28 bg-[#E2B34A]" aria-hidden="true" />
               </div>
             </div>
           </Reveal>
 
-          <Reveal delay={100} className="flex h-full flex-col justify-center">
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#681F7B]">
-              À propos de l’AFSHCI
-            </p>
-            <span className="mt-3 h-[7px] w-[128px] rounded-full bg-[#E2B34A]" aria-hidden="true" />
-            <h2 className="mt-5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.035em] text-[#5B0A75] sm:text-[34px] lg:text-[38px]">
+          <Reveal delay={100}>
+            <p className={eyebrow}>À propos de l’AFSHCI</p>
+            <h2 className="mt-4 text-[30px] font-extrabold leading-[1.06] tracking-[-0.04em] text-[#1B0F26] sm:text-[38px] lg:text-[44px]">
               Une association engagée pour l’excellence hôtelière
             </h2>
-            <p className="mt-5 text-[15px] leading-[1.75] text-[#40364A] sm:text-[16px]">
+            <p className="mt-5 text-[15px] leading-[1.8] text-[#5E5468] sm:text-[16px]">
               L’AFSHCI regroupe des femmes professionnelles du secteur hôtelier en Côte d’Ivoire.
               Elle œuvre pour le renforcement du leadership féminin, le partage d’expériences, la
               formation et la promotion d’un tourisme durable et inclusif.
             </p>
             <Link
               to="/a-propos"
-              className="mt-7 inline-flex h-14 w-full items-center justify-center gap-3 rounded-[8px] bg-[#E2B34A] px-6 text-[16px] font-extrabold text-[#432808] transition hover:bg-[#EFC55E] sm:text-[17px]"
+              className="group mt-8 inline-flex h-12 items-center gap-2.5 bg-[#2A0B3B] px-7 text-[14px] font-extrabold text-white transition hover:bg-[#4B0F5F]"
             >
               En savoir plus
-              <ArrowRight className="h-5 w-5" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Reveal>
+        </div>
 
-          <Reveal direction="right" delay={200}>
-            <div className="divide-y divide-[#ECE5F0] rounded-[18px] border border-[#E8DFEC] bg-white px-5 py-4 lg:px-6 lg:py-5">
-              {aboutCards.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="flex items-start gap-4 py-5 first:pt-0 last:pb-0">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[#681F7B]">
-                      <Icon className="h-9 w-9" strokeWidth={1.7} />
-                    </span>
-                    <span className="min-w-0 pt-0.5">
-                      <span className="block text-[20px] font-extrabold leading-[24px] text-[#5B0A75]">
-                        {item.title}
-                      </span>
-                      <span className="mt-2 block text-[14.5px] leading-[21px] text-[#40364A] sm:text-[15.5px] sm:leading-[23px]">
-                        {item.text}
-                      </span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </Reveal>
+        <div className="mt-12 grid gap-5 sm:grid-cols-3 lg:mt-16 lg:gap-6">
+          {aboutCards.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.title} delay={index * 80}>
+                <article className="h-full border-t-[3px] border-[#4B0F5F] bg-[#F6F4F8] p-6 transition duration-300 hover:bg-[#F1EDF5] lg:p-7">
+                  <Icon className="h-7 w-7 text-[#4B0F5F]" strokeWidth={1.7} />
+                  <h3 className="mt-4 text-[19px] font-extrabold tracking-[-0.02em] text-[#1B0F26]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[14.5px] leading-[1.65] text-[#5E5468]">
+                    {item.text}
+                  </p>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
-      {upcomingEvents.length ? (
-        <section className={`${narrowContainer} py-8`} aria-labelledby="upcoming-events-title">
-          <Reveal>
-            <div className="mb-5 flex items-end justify-between gap-4">
+      {/* Events */}
+      <section className="relative overflow-hidden bg-[#1F0A2C] py-16 text-white lg:py-24" aria-labelledby="upcoming-events-title">
+        <div
+          className="pointer-events-none absolute -left-40 top-0 h-[460px] w-[460px] rounded-full bg-[#6B2189]/30 blur-[130px]"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto w-full max-w-[1128px] px-5">
+          {upcomingEvents.length ? (
+            <Reveal>
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-[12px] font-extrabold uppercase tracking-[0.22em] text-[#F1C45A]">
+                    Agenda AFSHCI
+                  </p>
+                  <h2
+                    id="upcoming-events-title"
+                    className="mt-3 text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em] text-white sm:text-[40px] lg:text-[46px]"
+                  >
+                    Événements à venir
+                  </h2>
+                  <p className="mt-3 max-w-[520px] text-[14.5px] leading-[1.7] text-white/60">
+                    Rencontres, formations et temps forts qui rythment la vie du réseau.
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    aria-label="Événements précédents"
+                    onClick={() => eventsCarouselRef.current?.scrollBy({ left: -300, behavior: "smooth" })}
+                    className="flex h-11 w-11 items-center justify-center border border-white/20 text-white transition hover:border-white hover:bg-white hover:text-[#1F0A2C]"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Événements suivants"
+                    onClick={() => eventsCarouselRef.current?.scrollBy({ left: 300, behavior: "smooth" })}
+                    className="flex h-11 w-11 items-center justify-center bg-white text-[#1F0A2C] transition hover:bg-[#E2B34A]"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+              <div
+                id="events-carousel"
+                ref={eventsCarouselRef}
+                onMouseEnter={() => { eventCarouselPausedRef.current = true; }}
+                onMouseLeave={() => { eventCarouselPausedRef.current = false; }}
+                onFocusCapture={() => { eventCarouselPausedRef.current = true; }}
+                onBlurCapture={() => { eventCarouselPausedRef.current = false; }}
+                onTouchStart={() => { eventCarouselPausedRef.current = true; }}
+                onTouchEnd={() => { window.setTimeout(() => { eventCarouselPausedRef.current = false; }, 2000); }}
+                className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2"
+              >
+                {upcomingEvents.map((event) => {
+                  const parts = eventDateParts(event.date);
+                  return (
+                    <article
+                      key={event.id}
+                      className="flex w-[82vw] max-w-[285px] shrink-0 snap-start flex-col bg-white p-6 text-[#1B0F26] transition duration-300 hover:-translate-y-1 sm:w-[285px] lg:w-[calc((100%-48px)/4)] lg:max-w-none"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <span className="block text-[34px] font-extrabold leading-none tracking-[-0.04em] text-[#1B0F26]">
+                            {parts.day}
+                          </span>
+                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#6B2189]">
+                            {parts.month}
+                          </span>
+                        </div>
+                        <span className="flex h-11 w-11 items-center justify-center bg-[#F6F4F8] text-[#4B0F5F]">
+                          <CalendarDays className="h-5 w-5" />
+                        </span>
+                      </div>
+                      <h3 className="mt-5 min-h-[84px] text-[18px] font-extrabold leading-[1.3] tracking-[-0.02em] text-[#1B0F26]">
+                        {event.title}
+                      </h3>
+                      <div className="mt-4 space-y-2.5 border-t border-[#E7E1EC] pt-4 text-[13.5px] leading-[1.5] text-[#5E5468]">
+                        <p className="flex items-start gap-2">
+                          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#7A2C96]" />
+                          <time dateTime={event.date}>{formatDateShort(event.date)}{event.time ? ` · ${event.time}` : ""}</time>
+                        </p>
+                        <p className="flex items-start gap-2">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#7A2C96]" />
+                          <span>{[event.location, event.city].filter(Boolean).join(", ")}</span>
+                        </p>
+                      </div>
+                      <Link
+                        to="/activites#evenements"
+                        className="mt-auto inline-flex items-center gap-2 pt-6 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#4B0F5F] transition hover:text-[#2A0B3B]"
+                      >
+                        Voir l’événement
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
+            </Reveal>
+          ) : (
+            <div className="border border-dashed border-white/20 bg-white/5 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div>
-                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-[#7A2C96]">Agenda AFSHCI</p>
-                <h2 id="upcoming-events-title" className="mt-2 text-[26px] font-extrabold leading-[1.15] text-[#341342] sm:text-[30px]">Événements à venir</h2>
+                <h2 id="upcoming-events-title" className="text-[24px] font-extrabold tracking-[-0.03em] text-white">
+                  Événements à venir
+                </h2>
+                <p className="mt-2 text-[14.5px] leading-[1.7] text-white/65">
+                  Les prochains rendez-vous seront annoncés après validation de leurs dates et lieux.
+                </p>
               </div>
-              <div className="flex gap-2">
-                <button type="button" aria-label="Événements précédents" onClick={() => eventsCarouselRef.current?.scrollBy({ left: -280, behavior: "smooth" })} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDD0E5] text-[#681F7B] transition hover:bg-[#F8F4FA]">
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button type="button" aria-label="Événements suivants" onClick={() => eventsCarouselRef.current?.scrollBy({ left: 280, behavior: "smooth" })} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#681F7B] text-white transition hover:bg-[#4B0F5F]">
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
+              <Link
+                to="/activites#evenements"
+                className="mt-4 inline-flex shrink-0 items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#F1C45A] hover:text-white sm:mt-0"
+              >
+                Consulter les activités <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <div
-              id="events-carousel"
-              ref={eventsCarouselRef}
-              onMouseEnter={() => { eventCarouselPausedRef.current = true; }}
-              onMouseLeave={() => { eventCarouselPausedRef.current = false; }}
-              onFocusCapture={() => { eventCarouselPausedRef.current = true; }}
-              onBlurCapture={() => { eventCarouselPausedRef.current = false; }}
-              onTouchStart={() => { eventCarouselPausedRef.current = true; }}
-              onTouchEnd={() => { window.setTimeout(() => { eventCarouselPausedRef.current = false; }, 2000); }}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {upcomingEvents.map((event) => (
-                <article key={event.id} className="w-[82vw] max-w-[270px] shrink-0 snap-start rounded-[14px] border border-[#E7DEE9] bg-white p-5 shadow-[0_14px_32px_-24px_rgba(43,11,59,0.38)] sm:w-[260px] lg:w-[calc((100%-48px)/4)] lg:max-w-none">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3EDF6] text-[#681F7B]">
-                    <CalendarDays className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 min-h-[76px] text-[17px] font-extrabold leading-[25px] text-[#341342]">{event.title}</h3>
-                  <div className="mt-4 space-y-3 border-t border-[#ECE5F0] pt-4 text-[13.5px] leading-[20px] text-[#655A6E]">
-                    <p className="flex items-start gap-2">
-                      <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#7A2C96]" />
-                      <time dateTime={event.date}>{formatDateShort(event.date)}{event.time ? ` · ${event.time}` : ""}</time>
-                    </p>
-                    <p className="flex items-start gap-2">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#7A2C96]" />
-                      <span>{[event.location, event.city].filter(Boolean).join(", ")}</span>
-                    </p>
-                  </div>
-                  <Link to="/activites#evenements" className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-bold text-[#681F7B] hover:underline">Voir l’événement <ArrowRight className="h-4 w-4" /></Link>
-                </article>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-      ) : (
-        <section className={`${narrowContainer} py-8`} aria-labelledby="upcoming-home-title">
-          <div className="rounded-2xl border border-dashed border-[#DCCCE4] bg-[#F8F4FA] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-            <div>
-              <h2 id="upcoming-home-title" className="text-xl font-bold text-[#341342]">Événements à venir</h2>
-              <p className="mt-2 text-sm leading-6 text-[#655A6E]">Les prochains rendez-vous seront annoncés après validation de leurs dates et lieux.</p>
-            </div>
-            <Link to="/activites#evenements" className="mt-4 inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[#6B2189] hover:underline sm:mt-0">
-              Consulter les activités <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       {/* News */}
-      <section className={`${narrowContainer} py-10`}>
-        <Reveal className="flex items-end justify-between gap-4">
-          <h2 className="text-[26px] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#341342] sm:text-[30px]">
-            Nos dernières actualités
-          </h2>
+      <section className={`${pageContainer} bg-white py-16 lg:py-24`}>
+        <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <p className={eyebrow}>Actualités</p>
+            <h2 className={`${sectionTitle} text-left`}>Nos dernières actualités</h2>
+          </div>
           <Link
             to="/actualites"
-            className="group inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-[#7A2C96] transition hover:text-[#4B155F] sm:text-[14px]"
+            className="group inline-flex h-11 shrink-0 items-center gap-2.5 border border-[#1B0F26] px-5 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-[#1B0F26] transition hover:bg-[#1B0F26] hover:text-white"
           >
-            Voir toutes les actualités
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            Toutes les actualités
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
-        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
           {newsCards.map((article, index) => (
-            <Reveal key={article.title} delay={index * 80}>
-            <Link
-              to={`/actualites/${slugify(article.title)}-${article.id}`}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-raised"
-            >
-              <div className="relative h-48 shrink-0 overflow-hidden">
-                {article.cover ? (
-                  <img
-                    src={article.cover}
-                    alt={article.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-                  />
-                ) : null}
-              </div>
-              <div className="flex flex-1 flex-col p-5 pb-4">
-                <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6B2189]">
-                  {article.category}
-                </p>
-                <h3 className="mt-2 line-clamp-3 min-h-[70px] text-[18px] font-bold leading-[1.3] text-[#2A1238]">
-                  {article.title}
-                </h3>
-                <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-500">
-                  <CalendarDays className="h-4 w-4" />
-                  <time dateTime={article.publishedAt}>{formatDateShort(article.publishedAt)}</time>
-                </p>
-              </div>
-              <footer className="border-t border-[#ECE7F0] px-5 py-3.5">
-                <p className="line-clamp-2 min-h-[44px] text-[14px] leading-[22px] text-ink-600">
-                  {article.summary}
-                </p>
-              </footer>
-            </Link>
+            <Reveal key={article.title} delay={index * 70} className="h-full">
+              <Link
+                to={`/actualites/${slugify(article.title)}-${article.id}`}
+                className="group flex h-full flex-col border border-[#E7E1EC] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#C9BFD2] hover:shadow-[0_28px_54px_-34px_rgba(27,15,38,0.4)]"
+              >
+                <div className="relative h-[210px] shrink-0 overflow-hidden bg-[#F6F4F8]">
+                  {article.cover ? (
+                    <img
+                      src={article.cover}
+                      alt={article.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : null}
+                  <span className="absolute left-0 top-0 bg-[#4B0F5F] px-3.5 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-white">
+                    {article.category}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="flex items-center gap-2 text-[12.5px] font-medium text-[#7A6F85]">
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    <time dateTime={article.publishedAt}>{formatDateShort(article.publishedAt)}</time>
+                  </p>
+                  <h3 className="mt-3 line-clamp-3 min-h-[74px] text-[19px] font-extrabold leading-[1.3] tracking-[-0.025em] text-[#1B0F26] transition group-hover:text-[#4B0F5F]">
+                    {article.title}
+                  </h3>
+                  <p className="mt-3 line-clamp-2 text-[14px] leading-[1.65] text-[#5E5468]">
+                    {article.summary}
+                  </p>
+                  <div className="mt-auto pt-5">
+                    <div className="flex items-center justify-between gap-3 border-t border-[#ECE7F0] pt-4 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#4B0F5F]">
+                      <span>Lire la suite</span>
+                      <span className="flex h-8 w-8 items-center justify-center bg-[#F6F4F8] transition group-hover:bg-[#4B0F5F] group-hover:text-white">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
             </Reveal>
           ))}
         </div>
         {newsCards.length === 0 ? (
-          <p className="mt-5 rounded-xl border border-dashed border-[#DCCCE4] bg-white p-5 text-[14px] leading-6 text-[#655A6E]">
+          <p className="mt-6 border border-dashed border-[#D5CDDD] bg-[#F6F4F8] p-6 text-[14px] leading-[1.7] text-[#5E5468]">
             Les prochaines actualités validées par l’association seront publiées ici.
           </p>
         ) : null}
       </section>
 
       {/* Stats band */}
-      <section className="relative overflow-hidden bg-[#681F7B] text-white">
-        <svg
-          className="pointer-events-none absolute -right-10 top-0 h-full w-[520px] opacity-[0.09]"
-          viewBox="0 0 520 160"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <g fill="none" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round">
-            <path d="M540 180C430 118 330 98 230 106" />
-            <path d="M520 180C470 105 400 64 325 54" />
-            <path d="M500 180C505 100 485 45 445 8" />
-            <path d="M480 180C535 120 558 70 548 18" />
-            <path d="M460 180C375 160 300 162 230 190" />
-          </g>
-        </svg>
-        <Reveal className="relative mx-auto grid max-w-[988px] grid-cols-2 gap-x-4 gap-y-6 px-5 py-10 sm:grid-cols-4 lg:grid-cols-[220px_1fr_1fr_1fr_1fr] lg:items-center lg:gap-0 xl:max-w-[1128px]">
-          <div className="col-span-2 flex items-center gap-4 sm:col-span-4 lg:col-span-1">
-            <h2 className="text-[26px] font-extrabold leading-[31px] tracking-[-0.03em]">
-              L’AFSHCI
-              <br />
-              en chiffres
-            </h2>
-            <span className="h-[56px] w-px bg-[#E2B34A]" />
+      <section className="border-y border-[#E4DEEA] bg-[#F6F4F8]">
+        <div className={`${pageContainer} py-12 lg:py-16`}>
+          <div className="grid gap-9 lg:grid-cols-[320px_1fr] lg:items-center lg:gap-12">
+            <div>
+              <p className={eyebrow}>Repères</p>
+              <h2 className="mt-3 text-[28px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#1B0F26] sm:text-[34px]">
+                L’AFSHCI en chiffres
+              </h2>
+              <p className="mt-3 text-[12.5px] leading-[1.6] text-[#7A6F85]">
+                Chiffres non affichés tant qu’ils n’ont pas été confirmés par l’AFSHCI.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-y-8 lg:grid-cols-4 lg:divide-x lg:divide-[#DCD5E3]">
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <div key={stat.label} className="px-1 lg:px-6 lg:first:pl-0 lg:last:pr-0">
+                    <Icon className="h-6 w-6 text-[#6B2189]" strokeWidth={1.7} />
+                    <CountUp
+                      value={stat.value}
+                      className="mt-4 block text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-[#1B0F26] sm:text-[24px]"
+                    />
+                    <p className="mt-1.5 text-[13px] font-medium leading-[1.45] text-[#5E5468]">
+                      {stat.label}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className={`flex items-center justify-center gap-3 px-2 py-1 ${
-                  index > 0 ? "lg:border-l lg:border-white/15" : ""
-                }`}
-              >
-                <Icon className="h-8 w-8 shrink-0 text-[#F1C45A]" strokeWidth={1.5} />
-                <div>
-                  <CountUp
-                    value={stat.value}
-                    className="text-[18px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[20px]"
-                  />
-                  <p className="mt-1.5 text-[12px] font-medium leading-[16px] text-white/85">
-                    {stat.label}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </Reveal>
-        <p className="relative mx-auto max-w-[988px] px-5 pb-4 text-[11px] leading-5 text-white/75 xl:max-w-[1128px]">
-          Chiffres non affichés tant qu’ils n’ont pas été confirmés par l’AFSHCI.
-        </p>
+        </div>
       </section>
 
       {/* Member profiles */}
-      <section className={`${narrowContainer} py-10`} aria-labelledby="talents-title">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#7A2C96]">Le réseau en lumière</p>
-            <h2 id="talents-title" className="mt-1 text-[26px] font-extrabold tracking-[-0.03em] text-[#341342] sm:text-[30px]">Nos femmes, nos talents</h2>
-          </div>
-          <Link to="/membres" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7A2C96] hover:underline">
-            Annuaire des membres <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-          <p className="mt-4 text-[12px] font-medium text-[#75697D]">Noms et fonctions fictifs — exemples de maquette.</p>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { name: "Aïcha Bamba", role: "Directrice commerciale", company: "Lagune Bleue Hôtel", image: "/images/site/talent-new-1.jpg" },
-              { name: "Clarisse N’Guessan", role: "Directrice communication", company: "Ivoire Événements", image: "/images/site/talent-new-2.jpg" },
-              { name: "Mariam Ouattara", role: "Responsable formation", company: "École Hôtelière de Cocody", image: "/images/site/talent-new-3.jpg" },
-              { name: "Aya Kouassi", role: "Revenue Manager", company: "Hôtel Les Jardins d’Abidjan", image: "/images/site/talent-new-4.jpg" },
-            ].map((profile) => (
-              <article key={profile.name} className="group overflow-hidden rounded-[16px] border border-[#E7DEE9] bg-white shadow-[0_16px_35px_-28px_rgba(43,11,59,0.45)]">
-                <img
-                  src={profile.image}
-                  alt={`Portrait illustratif de ${profile.name}, profil fictif de la maquette AFSHCI`}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[250px] w-full object-cover object-[50%_35%] transition duration-300 group-hover:scale-[1.02]"
-                />
-                <div className="p-4">
-                  <h3 className="text-[17px] font-extrabold text-[#341342]">{profile.name}</h3>
-                  <p className="mt-1 text-[13.5px] font-semibold text-[#7A2C96]">{profile.role}</p>
-                  <p className="mt-2 text-[12.5px] leading-5 text-[#75697D]">{profile.company}</p>
+      <section className={`${pageContainer} bg-white py-16 lg:py-24`} aria-labelledby="talents-title">
+        <Reveal className="text-center">
+          <p className={eyebrow}>Le réseau en lumière</p>
+          <h2 id="talents-title" className={sectionTitle}>Nos femmes, nos talents</h2>
+          <p className={sectionLead}>
+            Des parcours et des expertises qui font rayonner l’hospitalité ivoirienne.
+          </p>
+          <p className="mt-3 text-[12.5px] font-medium text-[#7A6F85]">
+            Noms et fonctions fictifs — exemples de maquette.
+          </p>
+        </Reveal>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+          {talents.map((profile, index) => (
+            <Reveal key={profile.name} delay={index * 70} className="h-full">
+              <article className="group flex h-full flex-col border border-[#E7E1EC] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#C9BFD2] hover:shadow-[0_28px_54px_-34px_rgba(27,15,38,0.4)]">
+                <div className="relative h-[290px] overflow-hidden bg-[#F6F4F8]">
+                  <img
+                    src={profile.image}
+                    alt={`Portrait illustratif de ${profile.name}, profil fictif de la maquette AFSHCI`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[50%_30%] transition duration-500 group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute left-0 top-0 bg-white px-3 py-1.5 text-[11px] font-extrabold tracking-[0.14em] text-[#4B0F5F]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="border-t border-[#ECE7F0] p-5 lg:p-6">
+                  <h3 className="text-[18px] font-extrabold tracking-[-0.025em] text-[#1B0F26]">
+                    {profile.name}
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] font-bold text-[#6B2189]">{profile.role}</p>
+                  <p className="mt-1.5 text-[13px] leading-[1.5] text-[#5E5468]">{profile.company}</p>
                 </div>
               </article>
-            ))}
-          </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            to="/membres"
+            className="group inline-flex h-12 items-center gap-2.5 bg-[#2A0B3B] px-7 text-[14px] font-extrabold text-white transition hover:bg-[#4B0F5F]"
+          >
+            Annuaire des membres
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
       </section>
 
       {/* Partners */}
-      <section className={`${narrowContainer} py-12`}>
-        <div className="mb-5 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#7A2C96]">Ils nous accompagnent</p>
-            <h2 className="mt-1 text-[26px] font-extrabold leading-[32px] tracking-[-0.03em] text-[#341342] sm:text-[28px]">
-              Nos partenaires
-            </h2>
-          </div>
-          <p className="hidden text-[12px] font-medium text-[#75697D] sm:block">Exemples de maquette</p>
+      <section className="bg-[#F6F4F8] py-16 lg:py-24">
+        <div className={pageContainer}>
+          <Reveal className="text-center">
+            <p className={eyebrow}>Ils nous accompagnent</p>
+            <h2 className={sectionTitle}>Nos partenaires</h2>
+            <p className="mt-3 text-[12.5px] font-medium text-[#7A6F85]">Exemples de maquette</p>
+          </Reveal>
+          <Reveal delay={100} className="mt-10 lg:mt-12">
+            <div className="grid grid-cols-2 gap-px border border-[#E1DBE8] bg-[#E1DBE8] lg:grid-cols-4">
+              {partners.map((partner) => (
+                <article
+                  key={partner.name}
+                  className="group flex min-h-[140px] flex-col items-center justify-center gap-3.5 bg-white px-4 py-7 text-center transition hover:bg-[#FBF9FD]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center bg-[#F1EEF4] text-[15px] font-extrabold tracking-[0.04em] text-[#4B0F5F] transition group-hover:bg-[#4B0F5F] group-hover:text-white">
+                    {partner.mark}
+                  </span>
+                  <h3 className="max-w-[190px] text-[13.5px] font-bold leading-[1.35] text-[#1B0F26]">
+                    {partner.name}
+                  </h3>
+                </article>
+              ))}
+            </div>
+          </Reveal>
         </div>
-        <Reveal delay={100}>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {[
-              { name: "Hôtel Ivoire", mark: "HI", tone: "bg-[#5B0A75]" },
-              { name: "Lagune Hotels", mark: "LH", tone: "bg-[#7A2C96]" },
-              { name: "École Hôtelière Côte d’Ivoire", mark: "EH", tone: "bg-[#D9A62E]" },
-              { name: "Tourisme Pro", mark: "TP", tone: "bg-[#4B0F5F]" },
-              { name: "Banque Horizon", mark: "BH", tone: "bg-[#681F7B]" },
-              { name: "Saveurs & Savoir", mark: "SS", tone: "bg-[#9B6B1F]" },
-              { name: "Digital Hospitality", mark: "DH", tone: "bg-[#6B2189]" },
-              { name: "Fondation Akwaba", mark: "FA", tone: "bg-[#B68635]" },
-            ].map((partner) => (
-              <article
-                key={partner.name}
-                className="flex min-h-[112px] flex-col items-center justify-center rounded-[12px] border border-[#E7DEE9] bg-white px-3 py-5 text-center shadow-[0_12px_30px_-24px_rgba(43,11,59,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_35px_-24px_rgba(43,11,59,0.38)]"
-              >
-                <span className={`flex h-12 w-12 items-center justify-center rounded-full text-[14px] font-extrabold text-white ${partner.tone}`}>
-                  {partner.mark}
-                </span>
-                <h3 className="mt-3 max-w-[180px] text-[13.5px] font-bold leading-[19px] text-[#341342]">
-                  {partner.name}
-                </h3>
-              </article>
-            ))}
-          </div>
-        </Reveal>
       </section>
 
       {/* Newsletter */}
-      <section className={`${narrowContainer} pb-10`}>
-        <Reveal delay={80} className="flex flex-col gap-4 rounded-[10px] bg-[#F4EFF7] px-5 py-5 sm:px-6 lg:flex-row lg:items-center">
-          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#681F7B] text-white sm:flex">
-            <Mail className="h-6 w-6" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-[#341342]">
-              Restez informé(e) de nos actualités
-            </h2>
-            <p className="mt-1 text-[13px] leading-[19px] text-[#655A6E]">
-              Inscrivez-vous par e-mail ou WhatsApp pour recevoir les actualités et les informations de l’association.
-              Cette maquette ne transmet encore aucune coordonnée à un service d’envoi.
-            </p>
-          </div>
-          {subscribed ? (
-            <p role="status" className="flex w-full items-start gap-2 text-[14px] font-semibold leading-5 text-[#26784B] lg:w-[340px] lg:shrink-0">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              {channel === "email"
-                ? "Formulaire de démonstration validé : aucune adresse e-mail n’a été transmise."
-                : "Formulaire de démonstration validé : aucun numéro WhatsApp n’a été transmis."}
-            </p>
-          ) : (
-            <form
-              className="grid w-full shrink-0 gap-2 lg:w-[340px]"
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (channel === "email") {
-                  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-                  if (!validEmail) {
-                    setContactError("Veuillez saisir une adresse e-mail valide.");
-                    return;
-                  }
-                } else {
-                  const digits = whatsapp.replace(/\D/g, "");
-                  if (digits.length < 8 || !whatsapp.trim().startsWith("+")) {
-                    setContactError("Saisissez un numéro WhatsApp au format international (ex. +225 07 00 00 00 00).");
-                    return;
-                  }
-                }
-                if (!consent) {
-                  setContactError("Veuillez accepter de recevoir les communications de l’AFSHCI.");
-                  return;
-                }
-                setContactError("");
-                setSubscribed(true);
-              }}
-            >
-              <div role="group" aria-label="Canal de réception" className="grid grid-cols-2 gap-1 rounded-[6px] bg-white/70 p-1">
-                <button
-                  type="button"
-                  aria-pressed={channel === "email"}
-                  onClick={() => {
-                    setChannel("email");
-                    setSubscribed(false);
-                    setContactError("");
-                  }}
-                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-[13px] font-semibold transition ${
-                    channel === "email" ? "bg-[#681F7B] text-white shadow-sm" : "text-[#655A6E] hover:bg-white"
-                  }`}
-                >
-                  <Mail className="h-4 w-4" />
-                  E-mail
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={channel === "whatsapp"}
-                  onClick={() => {
-                    setChannel("whatsapp");
-                    setSubscribed(false);
-                    setContactError("");
-                  }}
-                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-[13px] font-semibold transition ${
-                    channel === "whatsapp" ? "bg-[#681F7B] text-white shadow-sm" : "text-[#655A6E] hover:bg-white"
-                  }`}
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                </button>
-              </div>
-              {channel === "email" ? (
-                <label className="min-w-0">
-                  <span className="sr-only">Votre adresse e-mail</span>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      setContactError("");
-                    }}
-                    aria-invalid={Boolean(contactError)}
-                    placeholder="Votre adresse e-mail"
-                    className="h-11 w-full rounded-[4px] border border-[#E6DDEB] bg-white px-3 text-[14px] text-[#3E3148] outline-none placeholder:text-[#A497AE] focus:border-[#8A47A3] focus:ring-2 focus:ring-[#8A47A3]/15"
-                  />
-                </label>
-              ) : (
-                <label className="min-w-0">
-                  <span className="sr-only">Votre numéro WhatsApp</span>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    required
-                    value={whatsapp}
-                    onChange={(event) => {
-                      setWhatsapp(event.target.value);
-                      setContactError("");
-                    }}
-                    aria-invalid={Boolean(contactError)}
-                    placeholder="+225 07 00 00 00 00"
-                    className="h-11 w-full rounded-[4px] border border-[#E6DDEB] bg-white px-3 text-[14px] text-[#3E3148] outline-none placeholder:text-[#A497AE] focus:border-[#8A47A3] focus:ring-2 focus:ring-[#8A47A3]/15"
-                  />
-                  <span className="mt-1 block text-[10.5px] leading-4 text-[#75697D]">
-                    Format international avec l’indicatif du pays (ex. +225).
-                  </span>
-                </label>
-              )}
-              {contactError ? (
-                <p role="alert" className="rounded-[4px] bg-red-50 px-2.5 py-2 text-[11px] leading-4 text-red-700">
-                  {contactError}
+      <section className="relative overflow-hidden bg-[#2A0B3B] text-white">
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] bg-[linear-gradient(115deg,transparent_0%,rgba(107,33,137,0.55)_45%,rgba(75,15,95,0.2)_100%)] lg:block"
+          aria-hidden="true"
+        />
+        <div className={`relative ${pageContainer} py-14 lg:py-20`}>
+          <Reveal delay={80} className="grid gap-10 lg:grid-cols-[1fr_460px] lg:items-center lg:gap-16">
+            <div>
+              <p className="flex items-center gap-3 text-[12px] font-extrabold uppercase tracking-[0.22em] text-[#F1C45A]">
+                <span className="h-[3px] w-8 bg-[#E2B34A]" aria-hidden="true" />
+                Newsletter
+              </p>
+              <h2 className="mt-4 max-w-[560px] text-[28px] font-extrabold leading-[1.08] tracking-[-0.04em] text-white sm:text-[36px] lg:text-[42px]">
+                Restez informé(e) de nos actualités
+              </h2>
+              <p className="mt-4 max-w-[560px] text-[15px] leading-[1.75] text-white/70">
+                Inscrivez-vous par e-mail ou WhatsApp pour recevoir les actualités et les informations de l’association.
+                Cette maquette ne transmet encore aucune coordonnée à un service d’envoi.
+              </p>
+            </div>
+
+            <div className="border border-white/15 bg-white p-5 text-[#1B0F26] sm:p-6">
+              {subscribed ? (
+                <p role="status" className="flex items-start gap-3 text-[14px] font-semibold leading-[1.65] text-[#26784B]">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+                  {channel === "email"
+                    ? "Formulaire de démonstration validé : aucune adresse e-mail n’a été transmise."
+                    : "Formulaire de démonstration validé : aucun numéro WhatsApp n’a été transmis."}
                 </p>
-              ) : null}
-              <label className="flex items-start gap-2 text-[11px] leading-4 text-[#655A6E]">
-                <input
-                  type="checkbox"
-                  required
-                  checked={consent}
-                  onChange={(event) => {
-                    setConsent(event.target.checked);
+              ) : (
+                <form
+                  className="grid gap-3"
+                  noValidate
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (channel === "email") {
+                      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+                      if (!validEmail) {
+                        setContactError("Veuillez saisir une adresse e-mail valide.");
+                        return;
+                      }
+                    } else {
+                      const digits = whatsapp.replace(/\D/g, "");
+                      if (digits.length < 8 || !whatsapp.trim().startsWith("+")) {
+                        setContactError("Saisissez un numéro WhatsApp au format international (ex. +225 07 00 00 00 00).");
+                        return;
+                      }
+                    }
+                    if (!consent) {
+                      setContactError("Veuillez accepter de recevoir les communications de l’AFSHCI.");
+                      return;
+                    }
                     setContactError("");
+                    setSubscribed(true);
                   }}
-                  className="mt-0.5 h-4 w-4 accent-[#6B2189]"
-                />
-                <span>
-                  J’accepte de recevoir les communications de l’AFSHCI par {channel === "email" ? "e-mail" : "WhatsApp"}. Consultez la{" "}
-                  <Link to="/politique-confidentialite" className="font-semibold text-[#6B2189] underline">
-                    politique de confidentialité
-                  </Link>.
-                </span>
-              </label>
-              <button
-                type="submit"
-                className="h-11 w-full rounded-[4px] bg-[#681F7B] px-5 text-[14px] font-bold text-white transition hover:bg-[#50165F]"
-              >
-                S’inscrire par {channel === "email" ? "e-mail" : "WhatsApp"}
-              </button>
-            </form>
-          )}
-        </Reveal>
+                >
+                  <h3 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#1B0F26]">
+                    Choisissez votre canal de réception
+                  </h3>
+                  <div role="group" aria-label="Canal de réception" className="grid grid-cols-2 gap-1 bg-[#F1EEF4] p-1">
+                    <button
+                      type="button"
+                      aria-pressed={channel === "email"}
+                      onClick={() => {
+                        setChannel("email");
+                        setSubscribed(false);
+                        setContactError("");
+                      }}
+                      className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-bold transition ${
+                        channel === "email" ? "bg-[#4B0F5F] text-white" : "text-[#5E5468] hover:bg-white"
+                      }`}
+                    >
+                      <Mail className="h-4 w-4" />
+                      E-mail
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={channel === "whatsapp"}
+                      onClick={() => {
+                        setChannel("whatsapp");
+                        setSubscribed(false);
+                        setContactError("");
+                      }}
+                      className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-bold transition ${
+                        channel === "whatsapp" ? "bg-[#4B0F5F] text-white" : "text-[#5E5468] hover:bg-white"
+                      }`}
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp
+                    </button>
+                  </div>
+                  {channel === "email" ? (
+                    <label className="min-w-0">
+                      <span className="sr-only">Votre adresse e-mail</span>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(event) => {
+                          setEmail(event.target.value);
+                          setContactError("");
+                        }}
+                        aria-invalid={Boolean(contactError)}
+                        placeholder="Votre adresse e-mail"
+                        className="h-12 w-full border border-[#DCD5E3] bg-white px-3.5 text-[14px] text-[#1B0F26] outline-none placeholder:text-[#A095AA] focus:border-[#4B0F5F] focus:ring-2 focus:ring-[#4B0F5F]/15"
+                      />
+                    </label>
+                  ) : (
+                    <label className="min-w-0">
+                      <span className="sr-only">Votre numéro WhatsApp</span>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        required
+                        value={whatsapp}
+                        onChange={(event) => {
+                          setWhatsapp(event.target.value);
+                          setContactError("");
+                        }}
+                        aria-invalid={Boolean(contactError)}
+                        placeholder="+225 07 00 00 00 00"
+                        className="h-12 w-full border border-[#DCD5E3] bg-white px-3.5 text-[14px] text-[#1B0F26] outline-none placeholder:text-[#A095AA] focus:border-[#4B0F5F] focus:ring-2 focus:ring-[#4B0F5F]/15"
+                      />
+                      <span className="mt-1.5 block text-[11px] leading-4 text-[#7A6F85]">
+                        Format international avec l’indicatif du pays (ex. +225).
+                      </span>
+                    </label>
+                  )}
+                  {contactError ? (
+                    <p role="alert" className="border border-red-100 bg-red-50 px-3 py-2 text-[12px] leading-4 text-red-700">
+                      {contactError}
+                    </p>
+                  ) : null}
+                  <label className="flex items-start gap-2 text-[11.5px] leading-[1.5] text-[#5E5468]">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={consent}
+                      onChange={(event) => {
+                        setConsent(event.target.checked);
+                        setContactError("");
+                      }}
+                      className="mt-0.5 h-4 w-4 accent-[#4B0F5F]"
+                    />
+                    <span>
+                      J’accepte de recevoir les communications de l’AFSHCI par {channel === "email" ? "e-mail" : "WhatsApp"}. Consultez la{" "}
+                      <Link to="/politique-confidentialite" className="font-semibold text-[#4B0F5F] underline">
+                        politique de confidentialité
+                      </Link>.
+                    </span>
+                  </label>
+                  <button
+                    type="submit"
+                    className="h-12 w-full bg-[#E2B34A] px-5 text-[14px] font-extrabold text-[#2A1238] transition hover:bg-[#F1C45A]"
+                  >
+                    S’inscrire par {channel === "email" ? "e-mail" : "WhatsApp"}
+                  </button>
+                </form>
+              )}
+            </div>
+          </Reveal>
+        </div>
       </section>
     </div>
   );

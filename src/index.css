@@ -126,6 +126,14 @@
   );
 }
 
+/* MSI-inspired public pages: squared cards and controls */
+#main-content .rounded-2xl,
+#main-content .rounded-3xl,
+#main-content .rounded-xl,
+#main-content .rounded-lg {
+  border-radius: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -59,7 +59,7 @@ export function JoinPage() {
       title="Adhérer"
       intro="Rejoignez un réseau de professionnelles engagées pour l’excellence de l’hôtellerie ivoirienne."
     >
-      <form onSubmit={submit} className="mx-auto max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-card sm:p-8">
+      <form onSubmit={submit} className="mx-auto max-w-2xl space-y-5 rounded-2xl border-t-[3px] border-[#4B0F5F] bg-white p-6 shadow-card sm:p-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-ink-800">
             Prénom *
@@ -108,7 +108,7 @@ export function JoinPage() {
           </span>
         </label>
         <p className="text-xs leading-5 text-ink-500">Les champs marqués d’un astérisque sont obligatoires. Cette maquette conserve la demande dans le stockage local du navigateur ; elle n’est pas transmise au secrétariat de l’AFSHCI.</p>
-        <button type="submit" className="h-11 w-full rounded-full bg-[#6B2189] text-sm font-semibold text-white transition hover:bg-[#54176d]">
+        <button type="submit" className="h-12 w-full bg-[#4B0F5F] px-6 text-[14px] font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-[#2A0B3B]">
           Envoyer ma demande
         </button>
       </form>
