@@ -16,6 +16,7 @@ import {
 import { publicNav } from "@/data/publicNav";
 import { cn } from "@/lib/cn";
 import { SiteLogo } from "@/components/public/SiteLogo";
+import { useScrolled } from "@/hooks/useScrollMotion";
 
 const socials = [
   { label: "Facebook", href: "https://www.facebook.com/afshci", icon: Facebook },
@@ -29,6 +30,7 @@ export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const scrolled = useScrolled(24);
 
   useEffect(() => {
     setOpen(false);
@@ -36,9 +38,19 @@ export function PublicHeader() {
   }, [location.pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E7E1EC] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b border-[#E7E1EC] bg-white/95 backdrop-blur transition-shadow duration-500 supports-[backdrop-filter]:bg-white/90",
+        scrolled && "shadow-[0_18px_44px_-28px_rgba(27,15,38,0.5)]",
+      )}
+    >
       {/* Utility bar */}
-      <div className="hidden border-b border-[#ECE7F0] bg-[#F6F4F8] text-[#5E5468] sm:block">
+      <div
+        className={cn(
+          "hidden overflow-hidden border-b bg-[#F6F4F8] text-[#5E5468] transition-all duration-500 ease-out sm:block",
+          scrolled ? "max-h-0 border-b-0 opacity-0" : "max-h-[36px] border-[#ECE7F0] opacity-100",
+        )}
+      >
         <div className="mx-auto flex h-[36px] max-w-[1320px] items-center justify-between gap-4 px-5 text-[12px] lg:px-10">
           <div className="flex items-center gap-6">
             <a
@@ -77,8 +89,20 @@ export function PublicHeader() {
       </div>
 
       {/* Main bar */}
-      <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 lg:h-[78px] lg:px-10">
-        <SiteLogo className="[&>img]:h-[56px] [&>img]:w-[56px] [&_span>span:first-child]:text-[21px] [&_span>span:last-child]:hidden" />
+      <div
+        className={cn(
+          "mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 transition-[height] duration-500 ease-out lg:px-10",
+          scrolled ? "h-[62px] lg:h-[66px]" : "h-[72px] lg:h-[78px]",
+        )}
+      >
+        <SiteLogo
+          className={cn(
+            "transition-transform duration-500 ease-out [&>img]:transition-all [&>img]:duration-500 [&>img]:ease-out [&_span>span:first-child]:text-[21px] [&_span>span:last-child]:hidden",
+            scrolled
+              ? "scale-[0.92] [&>img]:h-[48px] [&>img]:w-[48px]"
+              : "scale-100 [&>img]:h-[56px] [&>img]:w-[56px]",
+          )}
+        />
 
         <nav className="hidden h-full items-center xl:flex" aria-label="Navigation principale">
           {publicNav.map((item) => {
@@ -143,7 +167,7 @@ export function PublicHeader() {
           </button>
           <Link
             to="/adherer"
-            className="group hidden h-10 items-center justify-center gap-2 bg-[#4B0F5F] px-5 text-[13.5px] font-bold text-white transition hover:bg-[#2A0B3B] sm:inline-flex"
+            className="btn-shine group hidden h-10 items-center justify-center gap-2 bg-[#4B0F5F] px-5 text-[13.5px] font-bold text-white transition hover:bg-[#2A0B3B] sm:inline-flex"
           >
             Adhérer
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -162,7 +186,7 @@ export function PublicHeader() {
       </div>
 
       {searchOpen ? (
-        <div id="public-search-panel" className="border-t border-[#E7E1EC] bg-white">
+        <div id="public-search-panel" className="animate-panel-in border-t border-[#E7E1EC] bg-white">
           <form
             className="mx-auto flex max-w-[1320px] items-center gap-3 px-5 py-4 lg:px-10"
             onSubmit={(event) => {
@@ -189,7 +213,7 @@ export function PublicHeader() {
       ) : null}
 
       {open ? (
-        <div id="public-mobile-menu" className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[#E7E1EC] bg-white xl:hidden">
+        <div id="public-mobile-menu" className="animate-panel-in max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[#E7E1EC] bg-white xl:hidden">
           <nav className="mx-auto flex max-w-[1320px] flex-col px-5 py-2" aria-label="Navigation mobile">
             {publicNav.map((item) => item.children ? (
               <details key={item.label} className="group border-b border-[#EFEAF3]">

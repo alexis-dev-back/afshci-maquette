@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { SiteLogo } from "@/components/public/SiteLogo";
+import { ScrollProgress } from "@/components/public/ScrollProgress";
+import { BackToTop } from "@/components/public/BackToTop";
 
 const socials = [
   { label: "Facebook", href: "https://www.facebook.com/afshci", icon: Facebook },
@@ -76,10 +78,14 @@ export function PublicLayout() {
       >
         Aller au contenu principal
       </a>
+      <ScrollProgress />
       <PublicHeader />
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <div key={location.pathname} className="animate-page-enter">
+          <Outlet />
+        </div>
       </main>
+      <BackToTop />
 
       <footer className="border-t border-[#E4DEe9] bg-[#F1EFF3] text-[#3B3145]">
         <div className="mx-auto max-w-[1320px] px-5 lg:px-10">

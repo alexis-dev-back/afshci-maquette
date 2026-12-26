@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useReveal } from "@/hooks/useReveal";
 
-type RevealDirection = "up" | "left" | "right" | "zoom";
+type RevealDirection = "up" | "left" | "right" | "zoom" | "blur" | "mask";
 
 export function Reveal({
   children,

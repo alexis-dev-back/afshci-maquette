@@ -108,7 +108,7 @@ export function JoinPage() {
           </span>
         </label>
         <p className="text-xs leading-5 text-ink-500">Les champs marqués d’un astérisque sont obligatoires. Cette maquette conserve la demande dans le stockage local du navigateur ; elle n’est pas transmise au secrétariat de l’AFSHCI.</p>
-        <button type="submit" className="h-12 w-full bg-[#4B0F5F] px-6 text-[14px] font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-[#2A0B3B]">
+        <button type="submit" className="btn-shine h-12 w-full bg-[#4B0F5F] px-6 text-[14px] font-extrabold uppercase tracking-[0.08em] text-white transition duration-300 hover:bg-[#2A0B3B] active:scale-[0.99]">
           Envoyer ma demande
         </button>
       </form>
